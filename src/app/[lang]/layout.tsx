@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Provider } from "@/provider";
 import "../globals.css";
+import { DictProvider } from "@/contexts";
 
 export const metadata: Metadata = {
   title: "Mart: Start your path",
@@ -10,8 +11,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: {
+    lang: string;
+  };
 }>) {
   return (
     <html lang="en">
@@ -21,7 +26,9 @@ export default function RootLayout({
         type="image/x-icon"
       />
       <body className={GeistSans.className}>
-        <Provider>{children}</Provider>
+        <DictProvider lang={params.lang}>
+          <Provider>{children}</Provider>
+        </DictProvider>
       </body>
     </html>
   );
