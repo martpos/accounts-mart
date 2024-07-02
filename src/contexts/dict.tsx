@@ -1,9 +1,10 @@
 "use client";
 
+import { Dictionary } from "@/models";
 import { createContext, ReactNode, useContext } from "react";
 
 interface values {
-  dict?: any;
+  dict: Dictionary;
   lang: string;
 }
 
