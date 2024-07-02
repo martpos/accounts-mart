@@ -1,0 +1,108 @@
+{
+  "products": {
+    "cart": "Add to Cart"
+  },
+  "layout_page": {
+    "check_in": "Check in",
+    "dashboard": "Dashboard",
+    "cash_registers": "Cash Register",
+    "inventories": "Inventories",
+    "customers": "Customers",
+    "employees": "Employees",
+    "business": "Business",
+    "settings": "Settings"
+  },
+  "page": {
+    "account": {
+      "title": "Account Settings",
+      "description": "In your account settings, customize your profile instantly. Change photo, name, contact, gender, country and privacy. Make it unique and relevant to you!",
+      "cards": {
+        "image": {
+          "upload_photo": "Upload Photo",
+          "description": "Remember that you can also choose one of our avatars!",
+          "choose_avatar": "choose an avatar"
+        },
+        "basic_info": {
+          "title": "Basic Info",
+          "description": "Please enter your full name, or a display name you are comfortable with.",
+          "fields": {
+            "name": {
+              "label": "Name",
+              "placeholder": "Jefferson"
+            },
+            "last_name": {
+              "label": "Last Name",
+              "placeholder": "Lopez"
+            }
+          },
+          "save": "Save"
+        },
+        "contact": {
+          "title": "Contact",
+          "description": "Write your best gmail, for those who want to connect you",
+          "fields": {
+            "email": {
+              "label": "Email",
+              "placeholder": "mart@mart.c"
+            }
+          },
+          "save": "Save"
+        },
+        "gender": {
+          "title": "Gender",
+          "description": "Your gender may be used for personalization purposes on Mart services, including how we call you",
+          "select": {
+            "label": "Genders",
+            "genders": {
+              "female": {
+                "label": "Female",
+                "value": "female"
+              },
+              "male": {
+                "label": "Male",
+                "value": "male"
+              },
+              "none": {
+                "label": "None",
+                "value": "none"
+              }
+            }
+          }
+        },
+        "username": {
+          "title": "Username",
+          "description": "Changing your username can have unintended side effects.",
+          "input": {
+            "label": "Username",
+            "placeholder": "user_123"
+          },
+          "save": "Save"
+        },
+        "country": {
+          "title": "Where I am?",
+          "description": "This section will help us improve your mart experience.",
+          "select": {
+            "label": "Country",
+            "regions": {
+              "south_america": "South America",
+              "central_america": "Central America",
+              "north_america": "North America",
+              "caribbean": "Caribbean"
+            }
+          }
+        },
+        "privacy": {
+          "title": "Privacy",
+          "description": "If your account is private, other people will not be able to see your profile or any of your data.",
+          "select": {
+            "label": "Status",
+            "status": {
+              "private": "Private",
+              "public": "Public"
+            }
+          }
+        }
+      }
+    }
+  }
+}

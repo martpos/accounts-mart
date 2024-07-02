@@ -1,0 +1,108 @@
+{
+  "products": {
+    "cart": "Agregar al carrito"
+  },
+  "layout_page": {
+    "check_in": "Facturar",
+    "dashboard": "Panel",
+    "cash_registers": "Cajas Registradoras",
+    "inventories": "Inventarios",
+    "customers": "Clientes",
+    "employees": "Empleados",
+    "business": "Empresa",
+    "settings": "Ajustes"
+  },
+  "page": {
+    "account": {
+      "title": "Ajustes de la cuenta",
+      "description": "En los ajustes de tu cuenta, personaliza tu perfil al instante. Cambia foto, nombre, contacto, género, país y privacidad. ¡Hazlo único y relevante para ti!",
+      "cards": {
+        "image": {
+          "upload_photo": "Subir Foto",
+          "description": "¡Recuerda que también puedes elegir uno de nuestros avatares!",
+          "choose_avatar": "elegir un avatar"
+        },
+        "basic_info": {
+          "title": "Información Básica",
+          "description": "Por favor, ingresa tu nombre completo o un nombre de visualización con el que te sientas cómodo.",
+          "fields": {
+            "name": {
+              "label": "Nombre",
+              "placeholder": "Jefferson"
+            },
+            "last_name": {
+              "label": "Apellido",
+              "placeholder": "Lopez"
+            }
+          },
+          "save": "Guardar"
+        },
+        "contact": {
+          "title": "Contacto",
+          "description": "Escribe tu mejor correo electrónico de Gmail, para aquellos que deseen conectarse contigo",
+          "fields": {
+            "email": {
+              "label": "Correo electrónico",
+              "placeholder": "mart@mart.c"
+            }
+          },
+          "save": "Guardar"
+        },
+        "gender": {
+          "title": "Género",
+          "description": "Tu género puede ser utilizado con fines de personalización en los servicios de Mart, incluido cómo te llamamos",
+          "select": {
+            "label": "Géneros",
+            "genders": {
+              "female": {
+                "label": "Femenino",
+                "value": "female"
+              },
+              "male": {
+                "label": "Masculino",
+                "value": "male"
+              },
+              "none": {
+                "label": "Ninguno",
+                "value": "none"
+              }
+            }
+          }
+        },
+        "username": {
+          "title": "Nombre de Usuario",
+          "description": "Cambiar tu nombre de usuario puede tener efectos secundarios no deseados.",
+          "input": {
+            "label": "Nombre de Usuario",
+            "placeholder": "user_123"
+          },
+          "save": "Guardar"
+        },
+        "country": {
+          "title": "¿De donde soy?",
+          "description": "Esta sección nos ayudará a mejorar tu experiencia en Mart.",
+          "select": {
+            "label": "Pais",
+            "regions": {
+              "south_america": "Sudamérica",
+              "central_america": "América Central",
+              "north_america": "Norteamérica",
+              "caribbean": "Caribe"
+            }
+          }
+        },
+        "privacy": {
+          "title": "Privacidad",
+          "description": "Si tu cuenta es privada, otras personas no podrán ver tu perfil ni ninguno de tus datos.",
+          "select": {
+            "label": "Estado",
+            "status": {
+              "private": "Privado",
+              "public": "Público"
+            }
+          }
+        }
+      }
+    }
+  }
+}
