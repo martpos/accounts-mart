@@ -13,8 +13,8 @@ export function LayoutNavigation({ children }: Props) {
   const buttons_bar = [
     { name: "Home", href: "" },
     { name: "Account", href: "account" },
-    { name: "Autenticación", href: "" },
-    { name: "Settings", href: "" },
+    { name: "Autenticación & Settings", href: "autenticacion-and-settings" },
+    { name: "Mart Apps", href: "" },
   ];
 
   return (
