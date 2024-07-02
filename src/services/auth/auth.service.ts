@@ -2,6 +2,21 @@ import { AxiosError } from "axios";
 import auth from "./auth.instance";
 import { getCookie } from "mart-next";
 
+export const signUp = async (email: string, password: string): Promise<any> => {
+  try {
+    const res = await auth.post("/", { email, password });
+    return res.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      if (error.response) {
+        return error.response.data;
+      }
+      return;
+    }
+    return { message: "An unexpected error occurred" };
+  }
+};
+
 export const logIn = async (email: string, password: string): Promise<any> => {
   try {
     const res = await auth.post("/log-in", { email, password });
