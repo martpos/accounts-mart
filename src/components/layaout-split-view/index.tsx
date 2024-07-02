@@ -102,8 +102,9 @@ export function SplitViewSideBar({ children }: { children?: ReactNode }) {
   const { currentView } = useSplitView();
   return (
     <ScrollArea
-      className={clsx("py-3 h-full ", {
-        "max-lg:hidden min-w-[250px] max-w-[250px] w-[250px]": currentView,
+      className={clsx("py-3 h-full", {
+        "max-lg:hidden min-w-[250px] text-wrap break-words max-w-[250px] w-[250px]":
+          currentView,
         "w-full lg:min-w-[250px] lg:w-[250px]": !currentView,
       })}
     >
@@ -130,7 +131,7 @@ export function SplitViewTrigger({
     <Button
       onClick={() => changeView(value ?? "")}
       className={clsx(
-        "w-full flex px-[10px] rounded-sm justify-start text-muted-foreground",
+        "mr-1 flex px-[10px] rounded-sm justify-start text-muted-foreground",
         {
           "text-current": value === currentView,
         }
