@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { ThemeProvider } from "./components";
+import { AccountProvider } from "./contexts";
 
 export function Provider({ children }: { children: ReactNode }) {
   return (
@@ -9,7 +10,7 @@ export function Provider({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-      {children}
+      <AccountProvider>{children}</AccountProvider>
     </ThemeProvider>
   );
 }
