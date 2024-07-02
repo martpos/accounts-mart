@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { logIn } from "@/service";
+import { logIn } from "@/services";
 import { useRouter } from "next/navigation";
 
 interface InputPassword {
