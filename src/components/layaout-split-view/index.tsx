@@ -83,7 +83,7 @@ export const SplitView = ({
                   Back
                 </button>
               </div>
-              no content
+              Please select one of the views
             </div>
           </ScrollArea>
         )}
