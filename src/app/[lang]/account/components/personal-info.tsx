@@ -5,7 +5,6 @@ import {
   AvatarFallback,
   AvatarImage,
   Button,
-  Form,
   H3,
   Label,
   Select,
@@ -16,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components";
+import { Form } from "@/components/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -25,9 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAccount, useDict } from "@/contexts";
-import { JwtPayload } from "@/models";
 import { Upload } from "lucide-react";
-import { useState } from "react";
 
 export function PersonalInfo() {
   const { account, uploadImageAccount, editAccount } = useAccount();

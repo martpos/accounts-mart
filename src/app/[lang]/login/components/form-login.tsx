@@ -17,7 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { logIn } from "@/services";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { isValidUrl, saveCredentials } from "@/utils";
 
 interface InputPassword {
   type: "text" | "password";
@@ -29,7 +30,7 @@ export function FormLogin() {
   const [inputPassword, setInputPassword] = useState<InputPassword>({
     icon: "EyeOff",
     status: true,
-    type: "text",
+    type: "password",
   });
   const form = useForm<z.infer<typeof formLoginSchema>>({
     resolver: zodResolver(formLoginSchema),
@@ -38,12 +39,20 @@ export function FormLogin() {
       password: "",
     },
   });
-  const { push } = useRouter();
+  const { replace } = useRouter();
+  const searchParams = useSearchParams();
+  const redirect_url = searchParams.get("redirect_url");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     const data = await logIn(values.email, values.password);
     if (data.code === 200) {
-      push("/account");
+      await saveCredentials(values.email, values.password);
+      replace("/account");
+      if (redirect_url && isValidUrl(redirect_url)) {
+        setTimeout(() => {
+          window.location.href = redirect_url;
+        }, 2000);
+      }
     }
   }
 
@@ -59,6 +68,10 @@ export function FormLogin() {
                 <FormLabel>Email</FormLabel>
                 <FormControl>
                   <Input
+                    type="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="email"
                     icon={{ value: "Mail" }}
                     placeholder="example@gmail.com"
                     {...field}
@@ -77,6 +90,7 @@ export function FormLogin() {
                 <FormLabel>Password</FormLabel>
                 <FormControl>
                   <Input
+                    autoComplete="password"
                     type={inputPassword.type}
                     icon={{
                       value: inputPassword.icon,
