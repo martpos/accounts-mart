@@ -7,6 +7,7 @@ import {
   getAccountService,
   uploadImageAccountService,
 } from "@/services";
+import { usePathname } from "next/navigation";
 import {
   ReactNode,
   createContext,
@@ -16,6 +17,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
+import { useDict } from "./dict";
 
 interface values {
   account: account;
@@ -29,6 +31,8 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   const [account, setAccount] = useState<account | null>();
   const [file, setFile] = useState<{ photo: FileList | null }>({ photo: null });
   const inputFileRef = createRef<HTMLInputElement>();
+  const path = usePathname();
+  const { lang } = useDict();
 
   const getAccount = async () => {
     const data = await getAccountService();
@@ -77,8 +81,10 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    getAccount();
-  }, []);
+    if (path !== `/${lang}/login` && path !== `/${lang}/signup`) {
+      getAccount();
+    }
+  }, [path]);
 
   useEffect(() => {
     if (file.photo !== null) {
