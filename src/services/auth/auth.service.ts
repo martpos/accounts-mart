@@ -34,3 +34,20 @@ export const verifyToken = async () => {
     }
   }
 };
+export const signOff = async () => {
+  try {
+    const token = await getCookie("_Secure-mart-auth.session.token");
+    const res = await auth.get("/sign-off", {
+      headers: {
+        "mart-auth.token": token,
+      },
+    });
+    return res.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      if (error.response) {
+        return error.response.data;
+      }
+    }
+  }
+};
