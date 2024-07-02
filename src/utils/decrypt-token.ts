@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { JwtPayload } from "@/models/jwt";
-import { verifyToken } from "@/service";
+import { verifyToken } from "@/services";
 import { getCookie } from "mart-next";
 
 export async function decryptToken(): Promise<JwtPayload | null> {
@@ -11,9 +11,9 @@ export async function decryptToken(): Promise<JwtPayload | null> {
     if (isVerifyToken.code === 200) {
       if (token) {
         try {
-          const data = (await jwt.verify(token, "secret", {
+          const data = jwt.verify(token, "secret", {
             algorithms: ["HS256"],
-          })) as JwtPayload;
+          }) as JwtPayload;
 
           return {
             id: data.id,
