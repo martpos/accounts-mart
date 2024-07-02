@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { signUp } from "@/services";
+import { isValidUrl, saveCredentials } from "@/utils";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface InputPassword {
   type: "text" | "password";
@@ -36,9 +39,21 @@ export function FormSignUp() {
       password: "",
     },
   });
+  const { replace } = useRouter();
+  const searchParams = useSearchParams();
+  const redirect_url = searchParams.get("redirect_url");
 
-  function onSubmit(values: z.infer<typeof formSignUpSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSignUpSchema>) {
+    const data = await signUp(values.email, values.password);
+    if (data.code === 201) {
+      await saveCredentials(values.email, values.password);
+      replace("/account");
+      if (redirect_url && isValidUrl(redirect_url)) {
+        setTimeout(() => {
+          window.location.href = redirect_url;
+        }, 2000);
+      }
+    }
   }
 
   return (
@@ -53,6 +68,10 @@ export function FormSignUp() {
                 <FormLabel>Email</FormLabel>
                 <FormControl>
                   <Input
+                    type="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="email"
                     icon={{ value: "Mail" }}
                     placeholder="example@gmail.com"
                     {...field}
