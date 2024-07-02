@@ -35,7 +35,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {IconComponent && (
           <span
             onClick={icon?.onClick}
-            className="absolute z-10 bg-background h-8 w-9 flex items-center justify-center right-1"
+            className="absolute z-10 bg-transparent h-8 w-9 flex items-center justify-center right-1"
           >
             <IconComponent
               className={cn(
