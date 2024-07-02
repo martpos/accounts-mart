@@ -28,6 +28,7 @@ import { Button } from "..";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import { useTheme } from "next-themes";
 import { useAccount } from "@/contexts";
+import { signOff } from "@/services";
 
 export const not_picture_url =
   "https://res.cloudinary.com/jeffersoncloud/image/upload/v1709414821/avatars-mart/bbnqrcaithflzingndk8.svg";
@@ -121,7 +122,14 @@ export function ImagenUser() {
           </DropdownMenuSub>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => {}}>
+        <DropdownMenuItem
+          onClick={async () => {
+            const data = await signOff();
+            if (data.code === 200) {
+              replace("/login");
+            }
+          }}
+        >
           <LogOut strokeWidth={1.5} className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
