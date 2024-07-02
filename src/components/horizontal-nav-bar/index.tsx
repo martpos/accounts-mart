@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { useParams, usePathname } from "next/navigation";
 import { clsx } from "clsx";
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 
 interface Button {
   name: string;

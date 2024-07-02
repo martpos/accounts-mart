@@ -27,6 +27,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { Button } from "..";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import { useTheme } from "next-themes";
+import { useAccount } from "@/contexts";
 
 export const not_picture_url =
   "https://res.cloudinary.com/jeffersoncloud/image/upload/v1709414821/avatars-mart/bbnqrcaithflzingndk8.svg";
@@ -36,6 +37,7 @@ export function ImagenUser() {
   const { lang }: any = useParams();
   const { replace } = useRouter();
   const { setTheme } = useTheme();
+  const { account } = useAccount();
 
   function setLang(lang: "en" | "es") {
     return path.substring(0, 1) + lang + path.substring(3);
@@ -45,21 +47,18 @@ export function ImagenUser() {
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none" asChild>
         <Avatar className="h-9 w-9 drop-shadow-2xl outline-neutral-500">
-          <AvatarImage src={not_picture_url} alt="@martpos" />
+          <AvatarImage
+            src={account?.image?.url ?? not_picture_url}
+            alt="@martpos"
+          />
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[200px]" align="end">
         <DropdownMenuLabel className="font-normal text-ellipsis overflow-hidden">
-          {"Your Account"}
+          {account?.email}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link href={`/${lang}/account`}>
-              <User strokeWidth={1.5} className="mr-2 h-4 w-4" />
-              Account
-            </Link>
-          </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <SunMoon strokeWidth={1.5} className="mr-2 h-4 w-4" />
