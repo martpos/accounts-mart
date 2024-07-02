@@ -3,13 +3,15 @@ import { GeistSans } from "geist/font/sans";
 import { Provider } from "@/provider";
 import "../globals.css";
 import { DictProvider } from "@/contexts";
+import { getDictionary } from "@/utils/dict";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "Mart: Start your path",
   description: "Manage your account",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   params,
 }: Readonly<{
@@ -18,6 +20,8 @@ export default function RootLayout({
     lang: string;
   };
 }>) {
+  const dict = await getDictionary(params.lang);
+
   return (
     <html lang="en">
       <link
@@ -26,8 +30,9 @@ export default function RootLayout({
         type="image/x-icon"
       />
       <body className={GeistSans.className}>
-        <DictProvider lang={params.lang}>
+        <DictProvider dict={dict} lang={params.lang}>
           <Provider>{children}</Provider>
+          <Toaster position="top-center" />
         </DictProvider>
       </body>
     </html>
