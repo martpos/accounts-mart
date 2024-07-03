@@ -17,8 +17,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { logIn } from "@/services";
-import { useRouter, useSearchParams } from "next/navigation";
-import { isValidUrl, saveCredentials } from "@/utils";
+import { redirect, useRouter, useSearchParams } from "next/navigation";
+import { decryptToken, isValidUrl, saveCredentials } from "@/utils";
+import { useAccount, useDict } from "@/contexts";
 
 interface InputPassword {
   type: "text" | "password";
@@ -39,20 +40,24 @@ export function FormLogin() {
       password: "",
     },
   });
-  const { replace } = useRouter();
+  const { replace, push } = useRouter();
+  const { lang } = useDict();
   const searchParams = useSearchParams();
-  const redirect_url = searchParams.get("redirect_url");
+  const all = searchParams;
+  const authorize = searchParams.get("authorize");
+  const app_key = searchParams.get("app_key");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     const data = await logIn(values.email, values.password);
     if (data.code === 200) {
       await saveCredentials(values.email, values.password);
-      replace("/account");
-      if (redirect_url && isValidUrl(redirect_url)) {
-        setTimeout(() => {
-          window.location.href = redirect_url;
-        }, 2000);
+      if (authorize == "internal") {
+        push(
+          `/${lang}/auth/internal-authorize?authorize=${authorize}&app_key=${app_key}`
+        );
+        return;
       }
+      replace(`/${lang}/account`);
     }
   }
 
