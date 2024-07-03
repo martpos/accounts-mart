@@ -18,7 +18,7 @@ type auth = Authorization | undefined;
 
 export default function InternalAuthorizePage() {
   const { replace } = useRouter();
-  const { count, decrement } = useCounter(5);
+  const { count, decrement } = useCounter(2);
   const [authorization, setAuthorization] = useState<auth>(undefined);
   const searchParams = useSearchParams();
   const app_key = searchParams.get("app_key");
@@ -26,7 +26,7 @@ export default function InternalAuthorizePage() {
 
   useEffect(() => {
     async function createToken() {
-      const res = await fetch("http://localhost:3000/api/create-access-token", {
+      const res = await fetch("/api/internal-authorize-token", {
         headers: {
           "Content-Type": "application/json",
           secret_key_app: app_key!,
@@ -61,7 +61,7 @@ export default function InternalAuthorizePage() {
   useEffect(() => {
     if (authorization !== undefined && count === 0) {
       if (authorization?.code === 200) {
-        window.location.href = `${authorization.app}/${lang}?token=${authorization.token}`;
+        window.location.href = `${authorization.app}/${lang}/authenticate?token=${authorization.token}`;
       }
       if (authorization.code !== 200) {
         replace(`/${lang}/account`);
