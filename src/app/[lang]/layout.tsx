@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Provider } from "@/provider";
 import "../globals.css";
-import { DictProvider } from "@/contexts";
+import { DictProvider, SessionProvider } from "@/contexts";
 import { getDictionary } from "@/utils/dict";
 import { Toaster } from "sonner";
+import { decryptToken } from "@/utils";
 
 export const metadata: Metadata = {
   title: "Mart: Start your path",
@@ -21,6 +22,7 @@ export default async function RootLayout({
   };
 }>) {
   const dict = await getDictionary(params.lang);
+  const tokenData = await decryptToken();
 
   return (
     <html lang="en">
@@ -30,10 +32,12 @@ export default async function RootLayout({
         type="image/x-icon"
       />
       <body className={GeistSans.className}>
-        <DictProvider dict={dict} lang={params.lang}>
-          <Provider>{children}</Provider>
-          <Toaster position="top-center" />
-        </DictProvider>
+        <SessionProvider data={tokenData!}>
+          <DictProvider dict={dict} lang={params.lang}>
+            <Provider>{children}</Provider>
+            <Toaster position="top-center" />
+          </DictProvider>
+        </SessionProvider>
       </body>
     </html>
   );
