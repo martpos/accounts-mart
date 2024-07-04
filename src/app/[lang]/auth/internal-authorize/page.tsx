@@ -5,7 +5,6 @@ import { useDict } from "@/contexts";
 import { Ban, Check, Loader } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useCounter } from "usehooks-ts";
 
 interface Authorization {
   code: number;
@@ -18,7 +17,6 @@ type auth = Authorization | undefined;
 
 export default function InternalAuthorizePage() {
   const { replace } = useRouter();
-  const { count, decrement } = useCounter(2);
   const [authorization, setAuthorization] = useState<auth>(undefined);
   const searchParams = useSearchParams();
   const app_key = searchParams.get("app_key");
@@ -38,28 +36,10 @@ export default function InternalAuthorizePage() {
     }
 
     createToken();
-  }, [app_key, count]);
+  }, [app_key]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-
     if (authorization !== undefined) {
-      interval = setInterval(() => {
-        if (count !== 0) {
-          decrement();
-        }
-      }, 1000);
-    }
-
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [authorization, count, decrement]);
-
-  useEffect(() => {
-    if (authorization !== undefined && count === 0) {
       if (authorization?.code === 200) {
         window.location.href = `${authorization.app}/${lang}/authenticate?token=${authorization.token}`;
       }
@@ -67,7 +47,7 @@ export default function InternalAuthorizePage() {
         replace(`/${lang}/account`);
       }
     }
-  }, [authorization, count, lang, replace]);
+  }, [authorization, lang, replace]);
 
   if (authorization === undefined) {
     return (
@@ -92,7 +72,7 @@ export default function InternalAuthorizePage() {
           <div className="text-center">
             <H1>Authorizing</H1>
             <p className="text-muted-foreground">
-              you will be redirected in {count} seconds...
+              you will be redirected in 0 seconds...
             </p>
           </div>
           <Check className="text-green-500 stroke-1" />
@@ -107,7 +87,7 @@ export default function InternalAuthorizePage() {
         <div className="text-center">
           <H1>{authorization.message}</H1>
           <p className="text-muted-foreground">
-            you will be redirected in {count} seconds...
+            you will be redirected in 0 seconds...
           </p>
         </div>
         <Ban className="text-red-500 stroke-1" />
