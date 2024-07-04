@@ -6,21 +6,14 @@ import {
   SplitViewSideBar,
   SplitViewTrigger,
 } from "@/components";
-import { decryptToken } from "@/utils/decrypt-token";
-import { PersonalInfo } from "./components/personal-info";
 import { Metadata } from "next";
+import { PersonalInfo } from "./components/personal-info";
 
 export const metadata: Metadata = {
   title: "Mart Account",
 };
 
-export default async function PageAccount() {
-  const credentials = await decryptToken();
-
-  if (!credentials) {
-    return <div>error</div>;
-  }
-
+export default function PageAccount() {
   return (
     <LayoutNavigation>
       <div className="flex flex-col w-full h-full">

@@ -6,6 +6,8 @@ import { DictProvider, SessionProvider } from "@/contexts";
 import { getDictionary } from "@/utils/dict";
 import { Toaster } from "sonner";
 import { decryptToken } from "@/utils";
+import { redirect } from "next/navigation";
+import { deleteCookie } from "mart-next";
 
 export const metadata: Metadata = {
   title: "Mart: Start your path",
@@ -22,7 +24,6 @@ export default async function RootLayout({
   };
 }>) {
   const dict = await getDictionary(params.lang);
-  const tokenData = await decryptToken();
 
   return (
     <html lang="en">
@@ -32,12 +33,12 @@ export default async function RootLayout({
         type="image/x-icon"
       />
       <body className={GeistSans.className}>
-        <SessionProvider data={tokenData!}>
-          <DictProvider dict={dict} lang={params.lang}>
+        <DictProvider dict={dict} lang={params.lang}>
+          <SessionProvider>
             <Provider>{children}</Provider>
             <Toaster position="top-center" />
-          </DictProvider>
-        </SessionProvider>
+          </SessionProvider>
+        </DictProvider>
       </body>
     </html>
   );

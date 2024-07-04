@@ -1,7 +1,17 @@
 "use client";
 
 import { JwtPayload } from "@/models";
-import { ReactNode, createContext, useContext } from "react";
+import { decryptToken } from "@/utils";
+import {
+  ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { deleteCookie } from "cookies-next";
+import { usePathname, useRouter } from "next/navigation";
+import { useDict } from "./dict";
 
 interface Values {
   session: JwtPayload;
@@ -9,15 +19,30 @@ interface Values {
 
 export const SessionContext = createContext<Values | null>(null);
 
-export const SessionProvider = ({
-  children,
-  data,
-}: {
-  children: ReactNode;
-  data: JwtPayload;
-}) => {
+export const SessionProvider = ({ children }: { children: ReactNode }) => {
+  const [session, setSession] = useState<JwtPayload | null | undefined>(
+    undefined
+  );
+  const path = usePathname();
+  const { lang } = useDict();
+  const { push } = useRouter();
+
+  useEffect(() => {
+    async function getDataToken() {
+      const tokenData = await decryptToken();
+      if (path !== `/${lang}/login` && path !== `/${lang}/signup`) {
+        if (tokenData === null) {
+          deleteCookie("_Secure-mart-auth.session.token");
+          push(`/${lang}/login`);
+        }
+      }
+      setSession(tokenData);
+    }
+    getDataToken();
+  }, [lang, path, push]);
+
   return (
-    <SessionContext.Provider value={{ session: data }}>
+    <SessionContext.Provider value={{ session: session! }}>
       {children}
     </SessionContext.Provider>
   );
