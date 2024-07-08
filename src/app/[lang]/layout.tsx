@@ -24,6 +24,7 @@ export default async function RootLayout({
   };
 }>) {
   const dict = await getDictionary(params.lang);
+  const decoded = await decryptToken();
 
   return (
     <html lang="en">
@@ -34,7 +35,7 @@ export default async function RootLayout({
       />
       <body className={GeistSans.className}>
         <DictProvider dict={dict} lang={params.lang}>
-          <SessionProvider>
+          <SessionProvider decoded={decoded}>
             <Provider>{children}</Provider>
             <Toaster position="top-center" />
           </SessionProvider>
