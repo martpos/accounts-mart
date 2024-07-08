@@ -1,16 +1,17 @@
 "use client";
 
 import { H1 } from "@/components";
-import { useDict } from "@/contexts";
+import { useAccount, useDict, useSession } from "@/contexts";
+import { mart_apps } from "@/data";
+import { generateExchangeTokenService } from "@/services";
 import { Ban, Check, Loader } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { redirect, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface Authorization {
   code: number;
   message: string;
-  app: string | null;
-  token: string | null;
+  data: string;
 }
 
 type auth = Authorization | undefined;
@@ -21,33 +22,36 @@ export default function InternalAuthorizePage() {
   const searchParams = useSearchParams();
   const app_key = searchParams.get("app_key");
   const { lang } = useDict();
+  const { session } = useSession();
+  const app = mart_apps.find((app) => app.mart_client_id === app_key);
 
   useEffect(() => {
-    async function createToken() {
-      const res = await fetch("/api/internal-authorize-token", {
-        headers: {
-          "Content-Type": "application/json",
-          secret_key_app: app_key!,
-        },
-        credentials: "same-origin",
-      });
-      const data = await res.json();
-      setAuthorization(data);
+    async function createExangeToken() {
+      if (app_key || session) {
+        const data = await generateExchangeTokenService(app_key!, session.id);
+        setAuthorization(data);
+        return;
+      }
+      replace(`/${lang}/account`);
     }
 
-    createToken();
-  }, [app_key]);
+    createExangeToken();
+  }, [app_key, lang, replace, session]);
 
   useEffect(() => {
     if (authorization !== undefined) {
-      if (authorization?.code === 200) {
-        window.location.href = `${authorization.app}/${lang}/authenticate?token=${authorization.token}`;
+      if (authorization?.code === 201) {
+        window.location.href = `${app?.domain}/${lang}/authenticate?token=${authorization.data}`;
       }
-      if (authorization.code !== 200) {
+      if (authorization.code !== 201) {
         replace(`/${lang}/account`);
       }
     }
-  }, [authorization, lang, replace]);
+  }, [app?.domain, authorization, lang, replace]);
+
+  if (!app_key) {
+    return redirect("/");
+  }
 
   if (authorization === undefined) {
     return (
@@ -65,7 +69,7 @@ export default function InternalAuthorizePage() {
     );
   }
 
-  if (authorization?.code === 200) {
+  if (authorization?.code === 201) {
     return (
       <div className="flex w-full items-center justify-center h-screen">
         <div className="flex flex-col items-center gap-4">
