@@ -55,19 +55,23 @@ export const generateExchangeTokenService = async (
   mart_client_id: string,
   account_mid: string
 ) => {
-  const res = await auth.get("/internal-app/generate-exchange-token", {
-    baseURL: "http://localhost:4203/api/authorize",
-    headers: {
-      mart_client_id: mart_client_id,
-      account_mid: account_mid,
-    },
-  });
+  try {
+    const res = await auth.get("/internal-app/generate-exchange-token", {
+      baseURL: "http://localhost:4203/api/authorize",
+      headers: {
+        mart_client_id: mart_client_id,
+        account_mid: account_mid,
+      },
+    });
 
-  const token = res.headers["mart-exchange-token"];
+    const token = res.headers["mart-exchange-token"];
 
-  console.log(token);
+    console.log(token);
 
-  return res.data;
+    return res.data;
+  } catch (error: any) {
+    return error.response.data;
+  }
 };
 
 export const signOff = async () => {
