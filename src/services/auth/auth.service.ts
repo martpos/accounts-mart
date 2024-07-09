@@ -64,10 +64,6 @@ export const generateExchangeTokenService = async (
       },
     });
 
-    const token = res.headers["mart-exchange-token"];
-
-    console.log(token);
-
     return res.data;
   } catch (error: any) {
     return error.response.data;
