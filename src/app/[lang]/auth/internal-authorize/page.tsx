@@ -1,13 +1,13 @@
 "use client";
 
 import { H1 } from "@/components";
-import { useAccount, useDict, useSession } from "@/contexts";
+import { useAccount, useDict } from "@/contexts";
 import { mart_apps } from "@/data";
 import { generateExchangeTokenService } from "@/services";
+import { decryptJSON, encryptJSON } from "@/utils";
 import { Ban, Check, Loader } from "lucide-react";
 import { redirect, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AES, enc } from "crypto-ts";
 
 interface Authorization {
   code: number;
@@ -17,23 +17,9 @@ interface Authorization {
 
 type auth = Authorization | undefined;
 
-type Data = string | object | object[];
-
-function encryptJSON(data: Data, key: string) {
-  const dataToText =
-    typeof data === "object" && data !== null ? JSON.stringify(data) : data;
-  const encryptedData = AES.encrypt(dataToText, key).toString();
-  return encryptedData;
-}
-
-function decryptJSON(encryptedData: string, key: string) {
-  const Word = AES.decrypt(encryptedData, key);
-  const decryptedData = Word.toString(enc.Utf8);
-  return JSON.parse(JSON.stringify(decryptedData));
-}
-
 export default function InternalAuthorizePage() {
   const [authorization, setAuthorization] = useState<auth>(undefined);
+  const [isState, setIsState] = useState<boolean | undefined>();
   const { replace } = useRouter();
   const { lang } = useDict();
   const { account } = useAccount();
@@ -42,7 +28,6 @@ export default function InternalAuthorizePage() {
   const state_encrypted = searchParams.get("state");
   const app = mart_apps.find((app) => app.mart_client_id === mart_client_id);
   const state = true;
-  const [isState, setIsState] = useState<boolean | undefined>();
 
   useEffect(() => {
     if (state_encrypted && app) {
@@ -93,7 +78,7 @@ export default function InternalAuthorizePage() {
       <div className="flex w-full items-center justify-center h-screen">
         <div className="flex flex-col items-center gap-4">
           <div className="text-center">
-            <H1>Authorizing</H1>
+            <H1>Authorizing...</H1>
             <p className="text-muted-foreground">
               This may take a few seconds, please wait.
             </p>
@@ -109,7 +94,7 @@ export default function InternalAuthorizePage() {
       <div className="flex w-full items-center justify-center h-screen">
         <div className="flex flex-col items-center gap-4">
           <div className="text-center">
-            <H1>Authorizing</H1>
+            <H1>Authorization Completed</H1>
             <p className="text-muted-foreground">
               you will be redirected in 0 seconds...
             </p>
