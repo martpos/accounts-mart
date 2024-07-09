@@ -60,7 +60,7 @@ export default function InternalAuthorizePage() {
           const state_private = encryptJSON(app.state.private, KEY_SECRET);
           const scope = encryptJSON("id email name image", KEY_SECRET);
           const url = `${app.domain}/${lang}/authenticate?code=${code}&mid=${mid}&scope=${scope}&state=${state_private}`;
-          // window.location.href = url;
+          window.location.href = url;
         }
         if (authorization.code !== 201) {
           replace(`/${lang}/account`);
