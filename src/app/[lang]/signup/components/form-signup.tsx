@@ -19,6 +19,7 @@ import { useState } from "react";
 import { signUp } from "@/services";
 import { isValidUrl, saveCredentials } from "@/utils";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useDict } from "@/contexts";
 
 interface InputPassword {
   type: "text" | "password";
@@ -39,20 +40,24 @@ export function FormSignUp() {
       password: "",
     },
   });
-  const { replace } = useRouter();
+  const { replace, push } = useRouter();
+  const { lang } = useDict();
   const searchParams = useSearchParams();
-  const redirect_url = searchParams.get("redirect_url");
+  const authorize = searchParams.get("authorize");
+  const mart_client_id = searchParams.get("mart_client_id");
+  const state = searchParams.get("state");
 
   async function onSubmit(values: z.infer<typeof formSignUpSchema>) {
     const data = await signUp(values.email, values.password);
     if (data.code === 201) {
       await saveCredentials(values.email, values.password);
-      replace("/account");
-      if (redirect_url && isValidUrl(redirect_url)) {
-        setTimeout(() => {
-          window.location.href = redirect_url;
-        }, 2000);
+      if (authorize == "internal") {
+        push(
+          `/${lang}/auth/internal-authorize?authorize=${authorize}&mart_client_id=${mart_client_id}&state=${state}`
+        );
+        return;
       }
+      replace(`/${lang}/account`);
     }
   }
 

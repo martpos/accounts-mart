@@ -43,9 +43,9 @@ export function FormLogin() {
   const { replace, push } = useRouter();
   const { lang } = useDict();
   const searchParams = useSearchParams();
-  const all = searchParams;
   const authorize = searchParams.get("authorize");
-  const app_key = searchParams.get("app_key");
+  const mart_client_id = searchParams.get("mart_client_id");
+  const state = searchParams.get("state");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     const data = await logIn(values.email, values.password);
@@ -53,7 +53,7 @@ export function FormLogin() {
       await saveCredentials(values.email, values.password);
       if (authorize == "internal") {
         push(
-          `/${lang}/auth/internal-authorize?authorize=${authorize}&app_key=${app_key}`
+          `/${lang}/auth/internal-authorize?authorize=${authorize}&mart_client_id=${mart_client_id}&state=${state}`
         );
         return;
       }
