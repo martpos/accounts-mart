@@ -7,6 +7,7 @@ import { generateExchangeTokenService } from "@/services";
 import { Ban, Check, Loader } from "lucide-react";
 import { redirect, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AES, enc } from "crypto-ts";
 
 interface Authorization {
   code: number;
@@ -16,41 +17,75 @@ interface Authorization {
 
 type auth = Authorization | undefined;
 
+type Data = string | object | object[];
+
+function encryptJSON(data: Data, key: string) {
+  const dataToText =
+    typeof data === "object" && data !== null ? JSON.stringify(data) : data;
+  const encryptedData = AES.encrypt(dataToText, key).toString();
+  return encryptedData;
+}
+
+function decryptJSON(encryptedData: string, key: string) {
+  const Word = AES.decrypt(encryptedData, key);
+  const decryptedData = Word.toString(enc.Utf8);
+  return JSON.parse(JSON.stringify(decryptedData));
+}
+
 export default function InternalAuthorizePage() {
-  const { replace } = useRouter();
   const [authorization, setAuthorization] = useState<auth>(undefined);
-  const searchParams = useSearchParams();
-  const app_key = searchParams.get("app_key");
+  const { replace } = useRouter();
   const { lang } = useDict();
-  const { session } = useSession();
-  const app = mart_apps.find((app) => app.mart_client_id === app_key);
+  const { account } = useAccount();
+  const searchParams = useSearchParams();
+  const mart_client_id = searchParams.get("mart_client_id");
+  const state_encrypted = searchParams.get("state");
+  const app = mart_apps.find((app) => app.mart_client_id === mart_client_id);
+  const state = true;
+  const [isState, setIsState] = useState<boolean | undefined>();
+
+  useEffect(() => {
+    if (state_encrypted && app) {
+      const state_decrypted = decryptJSON(state_encrypted, app.state.private);
+      setIsState(state_decrypted === app.state.public);
+    }
+  }, [app, state_encrypted, mart_client_id]);
 
   useEffect(() => {
     async function createExangeToken() {
-      if (app_key || session) {
-        const data = await generateExchangeTokenService(app_key!, session.id);
+      if (app && mart_client_id && account && state) {
+        const data = await generateExchangeTokenService(
+          mart_client_id,
+          account.auth.id
+        );
         setAuthorization(data);
-        return;
       }
-      replace(`/${lang}/account`);
     }
 
     createExangeToken();
-  }, [app_key, lang, replace, session]);
+  }, [mart_client_id, account, app, state]);
 
   useEffect(() => {
-    if (authorization !== undefined) {
-      if (authorization?.code === 201) {
-        window.location.href = `${app?.domain}/${lang}/authenticate?token=${authorization.data}`;
-      }
-      if (authorization.code !== 201) {
-        replace(`/${lang}/account`);
+    if (app) {
+      if (authorization !== undefined) {
+        if (authorization?.code === 201) {
+          const KEY_SECRET = app.state.private;
+          const code = encryptJSON(authorization.data, KEY_SECRET);
+          const mid = encryptJSON(account.auth.id, KEY_SECRET);
+          const state_private = encryptJSON(app.state.private, KEY_SECRET);
+          const scope = encryptJSON("id email name image", KEY_SECRET);
+          const url = `${app.domain}/${lang}/authenticate?code=${code}&mid=${mid}&scope=${scope}&state=${state_private}`;
+          // window.location.href = url;
+        }
+        if (authorization.code !== 201) {
+          replace(`/${lang}/account`);
+        }
       }
     }
-  }, [app?.domain, authorization, lang, replace]);
+  }, [account, app, authorization, lang, replace]);
 
-  if (!app_key) {
-    return redirect("/");
+  if (!mart_client_id || !app || !state_encrypted || isState === false) {
+    return redirect(`/${lang}/account`);
   }
 
   if (authorization === undefined) {
