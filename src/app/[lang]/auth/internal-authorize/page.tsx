@@ -4,10 +4,11 @@ import { H1 } from "@/components";
 import { useAccount, useDict } from "@/contexts";
 import { mart_apps } from "@/data";
 import { generateExchangeTokenService } from "@/services";
-import { decryptJSON, encryptJSON } from "@/utils";
+import { decryptJSON, encryptJSON, queryString } from "@/utils";
 import { Ban, Check, Loader } from "lucide-react";
 import { redirect, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LayoutCenter } from "./components";
 
 interface Authorization {
   code: number;
@@ -20,25 +21,45 @@ type auth = Authorization | undefined;
 export default function InternalAuthorizePage() {
   const [authorization, setAuthorization] = useState<auth>(undefined);
   const [isState, setIsState] = useState<boolean | undefined>();
+  const [isExpired, setIsExpired] = useState<boolean | undefined>();
   const { replace } = useRouter();
   const { lang } = useDict();
   const { account } = useAccount();
   const searchParams = useSearchParams();
   const mart_client_id = searchParams.get("mart_client_id");
   const state_encrypted = searchParams.get("state");
+  const expires_encrypted = searchParams.get("expires");
   const app = mart_apps.find((app) => app.mart_client_id === mart_client_id);
-  const state = true;
 
   useEffect(() => {
-    if (state_encrypted && app) {
-      const state_decrypted = decryptJSON(state_encrypted, app.state.private);
+    if (state_encrypted && app && expires_encrypted) {
+      const currentDate = new Date();
+      const state_decrypted = decryptJSON(state_encrypted, app.state.key);
+      const expires_decrypted = decryptJSON(
+        expires_encrypted,
+        app.expire_secret_key
+      );
+      const expiredDate = new Date(expires_decrypted);
+      if (expires_decrypted === "") {
+        replace(`/${lang}/account`);
+        return;
+      }
+      if (currentDate > expiredDate) {
+        replace(`/${lang}/account`);
+        return;
+      }
+      if (state_decrypted !== app.state.public) {
+        replace(`/${lang}/account`);
+        return;
+      }
+      setIsExpired(currentDate > expiredDate);
       setIsState(state_decrypted === app.state.public);
     }
-  }, [app, state_encrypted, mart_client_id]);
+  }, [app, state_encrypted, mart_client_id, replace, lang, expires_encrypted]);
 
   useEffect(() => {
     async function createExangeToken() {
-      if (app && mart_client_id && account && state) {
+      if (app && mart_client_id && account && isState && isExpired !== true) {
         const data = await generateExchangeTokenService(
           mart_client_id,
           account.auth.id
@@ -48,74 +69,81 @@ export default function InternalAuthorizePage() {
     }
 
     createExangeToken();
-  }, [mart_client_id, account, app, state]);
+  }, [mart_client_id, account, app, isState, isExpired]);
 
   useEffect(() => {
-    if (app) {
+    if (app && isState && isExpired !== true) {
       if (authorization !== undefined) {
         if (authorization?.code === 201) {
-          const KEY_SECRET = app.state.private;
+          const KEY_SECRET = app.mart_secret_key;
+          const fiveMin = Date.now() + 5 * 60 * 1000;
+          const dateExpire = new Date(fiveMin);
+          const expires = encryptJSON(`${dateExpire}`, app.expire_secret_key);
           const code = encryptJSON(authorization.data, KEY_SECRET);
           const mid = encryptJSON(account.auth.id, KEY_SECRET);
-          const state_private = encryptJSON(app.state.private, KEY_SECRET);
+          const state_private = encryptJSON(app.state.private, app.state.key);
           const scope = encryptJSON("id email name image", KEY_SECRET);
-          const url = `${app.domain}/${lang}/authenticate?code=${code}&mid=${mid}&scope=${scope}&state=${state_private}`;
-          window.location.href = url;
+          const query = queryString([
+            { name: "code", value: code },
+            { name: "mid", value: mid },
+            { name: "scope", value: scope },
+            { name: "state", value: state_private },
+            { name: "expires", value: expires },
+          ]);
+
+          const url = `${app.domain}/${lang}/authenticate${query}`;
+          // window.location.href = url;
         }
         if (authorization.code !== 201) {
-          replace(`/${lang}/account`);
+          setTimeout(() => {
+            replace(`/${lang}/account`);
+          }, 1000);
         }
       }
     }
-  }, [account, app, authorization, lang, replace]);
+  }, [account, app, authorization, isExpired, isState, lang, replace]);
 
-  if (!mart_client_id || !app || !state_encrypted || isState === false) {
+  if (!mart_client_id || !app || !state_encrypted || !expires_encrypted) {
     return redirect(`/${lang}/account`);
   }
 
   if (authorization === undefined) {
     return (
-      <div className="flex w-full items-center justify-center h-screen">
-        <div className="flex flex-col items-center gap-4">
-          <div className="text-center">
-            <H1>Authorizing...</H1>
-            <p className="text-muted-foreground">
-              This may take a few seconds, please wait.
-            </p>
-          </div>
-          <Loader className="animate-spin stroke-1" />
+      <LayoutCenter>
+        <div className="text-center">
+          <H1>Authorizing</H1>
+          <p className="text-muted-foreground">
+            This may take a few seconds, please wait.
+          </p>
         </div>
-      </div>
+        <Loader className="animate-spin stroke-1" />
+      </LayoutCenter>
     );
   }
 
   if (authorization?.code === 201) {
     return (
-      <div className="flex w-full items-center justify-center h-screen">
-        <div className="flex flex-col items-center gap-4">
-          <div className="text-center">
-            <H1>Authorization Completed</H1>
-            <p className="text-muted-foreground">
-              you will be redirected in 0 seconds...
-            </p>
-          </div>
-          <Check className="text-green-500 stroke-1" />
+      <LayoutCenter>
+        <div className="text-center">
+          <H1>Authorizing</H1>
+          <p className="text-muted-foreground">
+            you will be redirected to {app.name}
+          </p>
         </div>
-      </div>
+        <Check className="text-green-500 stroke-1" />
+      </LayoutCenter>
     );
   }
 
   return (
-    <div className="flex w-full items-center justify-center h-screen">
-      <div className="flex flex-col items-center gap-4">
-        <div className="text-center">
-          <H1>{authorization.message}</H1>
-          <p className="text-muted-foreground">
-            you will be redirected in 0 seconds...
-          </p>
-        </div>
-        <Ban className="text-red-500 stroke-1" />
+    <LayoutCenter>
+      <div className="text-center">
+        <H1>{authorization.message}</H1>
+        <p className="text-muted-foreground">
+          you will be redirected in 0 seconds...
+        </p>
       </div>
-    </div>
+      <Ban className="text-red-500 stroke-1" />
+    </LayoutCenter>
   );
 }
