@@ -1,6 +1,7 @@
 import { AxiosError } from "axios";
 import auth from "./auth.instance";
 import { getCookie } from "mart-next";
+import { mart_apps } from "@/data";
 
 export const signUp = async (email: string, password: string): Promise<any> => {
   try {
@@ -49,6 +50,26 @@ export const verifyToken = async () => {
     }
   }
 };
+
+export const generateExchangeTokenService = async (
+  mart_client_id: string,
+  account_mid: string
+) => {
+  try {
+    const res = await auth.get("/internal-app/generate-exchange-token", {
+      baseURL: "http://localhost:4203/api/authorize",
+      headers: {
+        mart_client_id: mart_client_id,
+        account_mid: account_mid,
+      },
+    });
+
+    return res.data;
+  } catch (error: any) {
+    return error.response.data;
+  }
+};
+
 export const signOff = async () => {
   try {
     const token = await getCookie("_Secure-mart-auth.session.token");

@@ -1,9 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { formLoginSchema } from "../schemas";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,11 +11,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useDict } from "@/contexts";
 import { logIn } from "@/services";
-import { redirect, useRouter, useSearchParams } from "next/navigation";
-import { decryptToken, isValidUrl, saveCredentials } from "@/utils";
-import { useAccount, useDict } from "@/contexts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { formLoginSchema } from "../schemas";
 
 interface InputPassword {
   type: "text" | "password";
@@ -43,22 +42,24 @@ export function FormLogin() {
   const { replace, push } = useRouter();
   const { lang } = useDict();
   const searchParams = useSearchParams();
-  const all = searchParams;
   const authorize = searchParams.get("authorize");
-  const app_key = searchParams.get("app_key");
+  const mart_client_id = searchParams.get("mart_client_id");
+  const state = searchParams.get("state");
+  const expires = searchParams.get("expires");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     const data = await logIn(values.email, values.password);
-    if (data.code === 200) {
-      await saveCredentials(values.email, values.password);
-      if (authorize == "internal") {
-        push(
-          `/${lang}/auth/internal-authorize?authorize=${authorize}&app_key=${app_key}`
-        );
-        return;
-      }
-      replace(`/${lang}/account`);
+    if (authorize === "internal") {
+      const encodedAuthorize = encodeURIComponent(authorize);
+      const encodedMartClientId = encodeURIComponent(mart_client_id!);
+      const encodedState = encodeURIComponent(state!);
+      const encodedExpires = encodeURIComponent(expires!);
+      push(
+        `/${lang}/auth/internal-authorize?authorize=${encodedAuthorize}&mart_client_id=${encodedMartClientId}&state=${encodedState}&expires=${encodedExpires}`
+      );
+      return;
     }
+    replace(`/${lang}/account`);
   }
 
   return (
