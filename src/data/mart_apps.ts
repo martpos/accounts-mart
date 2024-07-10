@@ -1,4 +1,4 @@
-interface MartApp {
+export interface MartApp {
   name: string;
   domain: string;
   mart_client_id: string;
