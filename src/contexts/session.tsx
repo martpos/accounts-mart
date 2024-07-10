@@ -1,7 +1,7 @@
 "use client";
 
 import { JwtPayload } from "@/models";
-import { deleteCookie } from "cookies-next";
+import { deleteCookie, getCookie } from "cookies-next";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ReactNode,
@@ -14,6 +14,7 @@ import { useDict } from "./dict";
 
 interface Values {
   session: JwtPayload;
+  isAuthenticated: boolean | undefined;
 }
 
 export const SessionContext = createContext<Values | null>(null);
@@ -28,25 +29,27 @@ export const SessionProvider = ({
   const [session, setSession] = useState<JwtPayload | null | undefined>(
     undefined
   );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>();
   const path = usePathname();
   const { lang } = useDict();
   const { push } = useRouter();
+  const cookieSession = getCookie("_Secure-mart-auth.session.token");
 
   useEffect(() => {
     async function getDataToken() {
       if (path !== `/${lang}/login` && path !== `/${lang}/signup`) {
         if (decoded === null) {
           deleteCookie("_Secure-mart-auth.session.token");
-          push(`/${lang}/login`);
         }
       }
       setSession(decoded);
+      setIsAuthenticated(!decoded);
     }
     getDataToken();
-  }, [decoded, lang, path, push]);
+  }, [decoded, lang, path, push, cookieSession]);
 
   return (
-    <SessionContext.Provider value={{ session: session! }}>
+    <SessionContext.Provider value={{ session: session!, isAuthenticated }}>
       {children}
     </SessionContext.Provider>
   );
