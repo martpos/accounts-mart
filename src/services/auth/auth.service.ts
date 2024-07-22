@@ -57,7 +57,7 @@ export const generateExchangeTokenService = async (
 ) => {
   try {
     const res = await auth.get("/internal-app/generate-exchange-token", {
-      baseURL: "http://localhost:4203/api/authorize",
+      baseURL: `${process.env.MART_SERVER_AUTH}/authorize`,
       headers: {
         mart_client_id: mart_client_id,
         account_mid: account_mid,
