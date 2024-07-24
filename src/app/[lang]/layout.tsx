@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { Provider } from "@/provider";
-import "../globals.css";
 import { DictProvider, SessionProvider } from "@/contexts";
+import { Provider } from "@/provider";
 import { getDictionary } from "@/utils/dict";
+import { GeistSans } from "geist/font/sans";
+import type { Metadata } from "next";
 import { Toaster } from "sonner";
-import { decryptToken } from "@/utils";
-import { redirect } from "next/navigation";
-import { deleteCookie } from "mart-next";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: "Mart: Start your path",
@@ -24,7 +21,6 @@ export default async function RootLayout({
   };
 }>) {
   const dict = await getDictionary(params.lang);
-  const decoded = await decryptToken();
 
   return (
     <html lang="en">
@@ -35,7 +31,7 @@ export default async function RootLayout({
       />
       <body className={GeistSans.className}>
         <DictProvider dict={dict} lang={params.lang}>
-          <SessionProvider decoded={decoded}>
+          <SessionProvider>
             <Provider>{children}</Provider>
             <Toaster position="top-center" />
           </SessionProvider>
