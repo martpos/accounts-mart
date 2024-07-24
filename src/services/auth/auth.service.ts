@@ -1,7 +1,7 @@
 import { AxiosError } from "axios";
-import auth from "./auth.instance";
 import { getCookie } from "mart-next";
-import { mart_apps } from "@/data";
+import auth from "./auth.instance";
+import { setCookie } from "cookies-next";
 
 export const signUp = async (email: string, password: string): Promise<any> => {
   try {
@@ -21,6 +21,8 @@ export const signUp = async (email: string, password: string): Promise<any> => {
 export const logIn = async (email: string, password: string): Promise<any> => {
   try {
     const res = await auth.post("/log-in", { email, password });
+    console.log(res.data.token);
+    console.log(res);
     return res.data;
   } catch (error) {
     if (error instanceof AxiosError) {

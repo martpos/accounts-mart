@@ -13,22 +13,11 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Check,
-  Languages,
-  LogOut,
-  Moon,
-  Sun,
-  SunMoon,
-  User,
-} from "lucide-react";
-import Link from "next/link";
-import { useParams, usePathname, useRouter } from "next/navigation";
-import { Button } from "..";
-import { Avatar, AvatarImage } from "../ui/avatar";
+import { useAccount, useSession } from "@/contexts";
+import { Check, Languages, LogOut, Moon, Sun, SunMoon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useAccount } from "@/contexts";
-import { signOff } from "@/services";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import { Avatar, AvatarImage } from "../ui/avatar";
 
 export const not_picture_url =
   "https://res.cloudinary.com/jeffersoncloud/image/upload/v1709414821/avatars-mart/bbnqrcaithflzingndk8.svg";
@@ -39,6 +28,7 @@ export function ImagenUser() {
   const { replace } = useRouter();
   const { setTheme } = useTheme();
   const { account } = useAccount();
+  const { session, isAuthenticated, signOff } = useSession();
 
   function setLang(lang: "en" | "es") {
     return path.substring(0, 1) + lang + path.substring(3);
@@ -56,7 +46,7 @@ export function ImagenUser() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[200px]" align="end">
         <DropdownMenuLabel className="font-normal text-ellipsis overflow-hidden">
-          {account?.email}
+          {session?.email ?? "Account"}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -122,16 +112,9 @@ export function ImagenUser() {
           </DropdownMenuSub>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={async () => {
-            const data = await signOff();
-            if (data.code === 200) {
-              replace("/login");
-            }
-          }}
-        >
+        <DropdownMenuItem onClick={signOff}>
           <LogOut strokeWidth={1.5} className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>Sing Off</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

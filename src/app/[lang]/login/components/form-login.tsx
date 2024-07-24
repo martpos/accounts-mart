@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useDict } from "@/contexts";
 import { logIn } from "@/services";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { setCookie } from "cookies-next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -49,6 +50,7 @@ export function FormLogin() {
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     const data = await logIn(values.email, values.password);
+    setCookie("_Secure-mart-auth.session.token", data.token);
     if (authorize === "internal") {
       const encodedAuthorize = encodeURIComponent(authorize);
       const encodedMartClientId = encodeURIComponent(mart_client_id!);
@@ -59,7 +61,7 @@ export function FormLogin() {
       );
       return;
     }
-    replace(`/${lang}/account`);
+    push(`/${lang}/account`);
   }
 
   return (
