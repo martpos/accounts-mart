@@ -14,7 +14,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAccount, useSession } from "@/contexts";
-import { Check, Languages, LogOut, Moon, Sun, SunMoon } from "lucide-react";
+import {
+  Check,
+  Info,
+  Languages,
+  LogOut,
+  Moon,
+  Sun,
+  SunMoon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Avatar, AvatarImage } from "../ui/avatar";
@@ -49,6 +57,10 @@ export function ImagenUser() {
           {session?.email ?? "Account"}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <Info strokeWidth={1.5} className="mr-2 h-4 w-4" />
+          <span>Verify Account</span>
+        </DropdownMenuItem>
         <DropdownMenuGroup>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
@@ -111,6 +123,7 @@ export function ImagenUser() {
             </DropdownMenuPortal>
           </DropdownMenuSub>
         </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOff}>
           <LogOut strokeWidth={1.5} className="mr-2 h-4 w-4" />
