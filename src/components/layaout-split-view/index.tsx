@@ -6,6 +6,7 @@ import { Button } from "../ui";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 import { ArrowLeft } from "lucide-react";
 import { createContext, useContext } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface Values {
   currentView: string | undefined;
@@ -14,6 +15,8 @@ interface Values {
   addTap(value: string | undefined): void;
   addContent(value: string | undefined): void;
   contents: string[];
+  selectTap(): void;
+  isSelectTap: boolean;
 }
 
 export const SplitViewContext = createContext<Values | null>(null);
@@ -25,10 +28,17 @@ export const SplitView = ({
   children: ReactNode;
   defaultValue?: string | undefined;
 }) => {
-  const [currentView, setCurrentView] = useState(defaultValue);
+  const sp = useSearchParams();
+  const paramTap = sp.get("tap");
+  const paramSelect = sp.get("s");
+  const [currentView, setCurrentView] = useState<string | undefined>(
+    paramTap ?? (paramSelect === "true" ? undefined : defaultValue)
+  );
   const [taps, setTaps] = useState<string[]>([]);
   const [contents, setContents] = useState<string[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
+  const { push } = useRouter();
+  const [isSelectTap, setIsSelectTap] = useState(paramSelect === "true");
 
   useEffect(() => {
     if (defaultValue !== undefined) {
@@ -36,21 +46,38 @@ export const SplitView = ({
     }
   }, [defaultValue]);
 
-  function changeView(value: string | undefined) {
-    setCurrentView(value);
-  }
+  useEffect(() => {
+    if (!isSelectTap) {
+      push(`?s=false&tap=${encodeURIComponent(currentView ?? "")}`);
+    }
+    if (paramSelect === "true") {
+      setCurrentView(undefined);
+    }
+    setIsSelectTap(paramSelect === "true");
+  }, [currentView, push, isSelectTap, paramSelect]);
 
-  function addTap(value: string | undefined) {
+  const selectTap = () => {
+    setIsSelectTap(true);
+    push(`?s=true`);
+    setCurrentView(undefined);
+  };
+
+  const changeView = (value: string | undefined) => {
+    push(`?s=false&tap=${encodeURIComponent(value ?? "")}`);
+    setCurrentView(value);
+  };
+
+  const addTap = (value: string | undefined) => {
     if (value && !taps.includes(value)) {
       setTaps([...taps, value]);
     }
-  }
+  };
 
-  function addContent(value: string | undefined) {
+  const addContent = (value: string | undefined) => {
     if (value && !contents.includes(value)) {
       setContents([...contents, value]);
     }
-  }
+  };
 
   return (
     <SplitViewContext.Provider
@@ -61,32 +88,36 @@ export const SplitView = ({
         taps,
         addContent,
         contents,
+        isSelectTap,
+        selectTap,
       }}
     >
       <div className="flex justify-between gap-5 h-full w-full">
         {children}
-        {isInitialized && !contents.includes(currentView!) && (
-          <ScrollArea
-            className={clsx("w-full py-3 h-full", {
-              "max-lg:hidden": currentView === undefined,
-            })}
-          >
-            <div className="p-1 w-full h-full">
-              <div className="block lg:hidden pb-5">
-                <button
-                  onClick={() => {
-                    changeView(undefined);
-                  }}
-                  className="flex gap-1 text-sm items-center justify-start"
-                >
-                  <ArrowLeft className="w-4 h-4 text-current" />
-                  Back
-                </button>
+        {isSelectTap &&
+          isInitialized &&
+          !contents.includes(currentView ?? "") && (
+            <ScrollArea
+              className={clsx("w-full py-3 h-full", {
+                "max-lg:hidden": isSelectTap,
+              })}
+            >
+              <div className="p-1 w-full h-full">
+                <div className="block lg:hidden pb-5">
+                  <button
+                    onClick={() => {
+                      selectTap();
+                    }}
+                    className="flex gap-1 text-sm items-center justify-start"
+                  >
+                    <ArrowLeft className="w-4 h-4 text-current" />
+                    Back
+                  </button>
+                </div>
+                Please select one of the views
               </div>
-              Please select one of the views
-            </div>
-          </ScrollArea>
-        )}
+            </ScrollArea>
+          )}
       </div>
     </SplitViewContext.Provider>
   );
@@ -150,7 +181,7 @@ export function SplitViewContent({
   children?: ReactNode;
   value?: string;
 }) {
-  const { currentView, changeView, addContent } = useSplitView();
+  const { currentView, addContent, selectTap } = useSplitView();
 
   useEffect(() => {
     addContent(value);
@@ -163,7 +194,7 @@ export function SplitViewContent({
           <div className="block lg:hidden pb-5">
             <button
               onClick={() => {
-                changeView(undefined);
+                selectTap();
               }}
               className="flex gap-1 text-sm items-center justify-start"
             >
