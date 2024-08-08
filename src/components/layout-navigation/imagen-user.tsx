@@ -45,7 +45,7 @@ export function ImagenUser() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none" asChild>
-        <Avatar className="h-9 w-9 drop-shadow-2xl outline-neutral-500">
+        <Avatar className="h-9 cursor-pointer w-9 drop-shadow-2xl outline-neutral-500">
           <AvatarImage
             src={account?.image?.url ?? not_picture_url}
             alt="@martpos"
