@@ -18,7 +18,7 @@ export function LayoutNavigation({ children }: Props) {
   return (
     <WithoutAuthentication>
       <div className="flex flex-col items-center h-screen overflow-hidden w-full">
-        <span className="w-full items-center text-sm text-center max-md:flex-col gap-1 flex py-3 justify-center bg-secondary">
+        <span className="w-full items-center text-xs px-5 text-center max-md:flex-col gap-1 flex py-3 justify-center bg-secondary">
           <AlertTriangle className="w-4 h-4 stroke-1" /> We are in development.
           Accounts registered in this beta version will be deleted.
         </span>
