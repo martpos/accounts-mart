@@ -19,8 +19,11 @@ function intlMiddleware(request: NextRequest) {
   const locale = getLocale(request);
   const { pathname } = request.nextUrl;
 
+  if (request.nextUrl.pathname === `/${locale}`) {
+    return
+  }
+
   if (
-    request.nextUrl.pathname !== `/${locale}` &&
     request.nextUrl.pathname !== `/${locale}/login` &&
     request.nextUrl.pathname !== `/${locale}/signup`
   ) {
