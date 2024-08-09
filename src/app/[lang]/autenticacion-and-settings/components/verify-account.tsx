@@ -15,7 +15,7 @@ export function VerifyAccount() {
   return (
     <div className="w-full flex items-center justify-center">
       <div className="h-[500px] flex-col flex items-center justify-center">
-        {session.status === "pending" && (
+        {session?.status === "pending" && (
           <div className="flex items-center gap-3 justify-center flex-col">
             <H2>Please Verify Account</H2>
             <p className="text-sm text-center text-muted-foreground">
@@ -35,7 +35,7 @@ export function VerifyAccount() {
             </p>
           </div>
         )}
-        {session.status === "pending" && <InputOTPForm />}
+        {session?.status === "pending" && <InputOTPForm />}
       </div>
     </div>
   );

@@ -24,12 +24,12 @@ export const signUp = async (email: string, password: string): Promise<any> => {
 export const logIn = async (email: string, password: string): Promise<any> => {
   try {
     const res = await auth.post("/log-in", { email, password });
-    console.log(res.data.token);
-    console.log(res);
+    toast.success(res.data.message);
     return res.data;
   } catch (error) {
     if (error instanceof AxiosError) {
       if (error.response) {
+        toast.success(error.response.data.message);
         return error.response.data;
       }
       return;

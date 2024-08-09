@@ -54,8 +54,22 @@ export function FormLogin() {
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     setIsLoading("load");
     const data = await logIn(values.email, values.password);
-    setCookie("_Secure-mart-auth.session.token", data.token);
-    setIsLoading("success");
+    if (data.code === 200) {
+      setCookie("_Secure-mart-auth.session.token", data.token);
+      setIsLoading("success");
+      if (authorize === "internal") {
+        const encodedAuthorize = encodeURIComponent(authorize);
+        const encodedMartClientId = encodeURIComponent(mart_client_id!);
+        const encodedState = encodeURIComponent(state!);
+        const encodedExpires = encodeURIComponent(expires!);
+        push(
+          `/${lang}/auth/internal-authorize?authorize=${encodedAuthorize}&mart_client_id=${encodedMartClientId}&state=${encodedState}&expires=${encodedExpires}`
+        );
+        return;
+      }
+      push(`/${lang}/account`);
+    }
+    setIsLoading(undefined);
     if (authorize === "internal") {
       const encodedAuthorize = encodeURIComponent(authorize);
       const encodedMartClientId = encodeURIComponent(mart_client_id!);
