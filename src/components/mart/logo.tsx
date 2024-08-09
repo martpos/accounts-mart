@@ -10,6 +10,7 @@ import { Avatar } from "../ui";
 interface Props {
   size?: number;
   className?: string;
+  inverse?: boolean;
 }
 
 export function Logo(props: Props) {
@@ -18,9 +19,10 @@ export function Logo(props: Props) {
   const [logo, setLogo] = useState(logo_light);
 
   useEffect(() => {
-    const condition_logo = theme === "dark";
+    let isInverse = props.inverse ? "light" : "dark";
+    const condition_logo = theme === isInverse;
     setLogo(condition_logo ? logo_light : logo_dark);
-  }, [theme]);
+  }, [props.inverse, theme]);
 
   return (
     <Avatar className={`w-[${size}px] h-[${size}px]`}>

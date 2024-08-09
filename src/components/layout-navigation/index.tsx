@@ -9,9 +9,8 @@ interface Props {
 
 export function LayoutNavigation({ children }: Props) {
   const buttons_bar = [
-    { name: "Home", href: "" },
     { name: "Account", href: "account" },
-    { name: "Apps", href: "" },
+    { name: "Apps", href: "m-apps" },
     { name: "Settings", href: "autenticacion-and-settings" },
   ];
 

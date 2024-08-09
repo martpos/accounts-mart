@@ -6,9 +6,9 @@ import { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Create an Account with Mart • Mart",
+  title: "Create an Account with Mart",
   description:
-    "Streamline your business operations with Mart. Create an account now to unlock powerful tools for effortlessly managing your sales, inventory, and customer relationships. Elevate your business with Mart’s intuitive platform.",
+    "Streamline your business operations with Mart. Create an account now to unlock powerful tools for effortlessly managing your sales, inventory, and customer relationships. Elevate your business with Mart intuitive platform.",
 };
 
 export default function page({ params }: { params: { lang: string } }) {

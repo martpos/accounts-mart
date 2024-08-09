@@ -1,7 +1,6 @@
 import { AxiosError } from "axios";
 import { getCookie } from "mart-next";
 import auth from "./auth.instance";
-import { setCookie } from "cookies-next";
 
 export const signUp = async (email: string, password: string): Promise<any> => {
   try {

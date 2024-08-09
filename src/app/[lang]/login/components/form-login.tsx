@@ -20,6 +20,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formLoginSchema } from "../schemas";
+import { Check, Loader } from "lucide-react";
 
 interface InputPassword {
   type: "text" | "password";
@@ -40,17 +41,21 @@ export function FormLogin() {
       password: "",
     },
   });
-  const { replace, push } = useRouter();
+  const { push } = useRouter();
   const { lang } = useDict();
   const searchParams = useSearchParams();
+  type isLoad = "load" | "err" | "success" | undefined;
+  const [isLoading, setIsLoading] = useState<isLoad>(undefined);
   const authorize = searchParams.get("authorize");
   const mart_client_id = searchParams.get("mart_client_id");
   const state = searchParams.get("state");
   const expires = searchParams.get("expires");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
+    setIsLoading("load");
     const data = await logIn(values.email, values.password);
     setCookie("_Secure-mart-auth.session.token", data.token);
+    setIsLoading("success");
     if (authorize === "internal") {
       const encodedAuthorize = encodeURIComponent(authorize);
       const encodedMartClientId = encodeURIComponent(mart_client_id!);
@@ -131,7 +136,11 @@ export function FormLogin() {
             )}
           />
         </div>
-        <Button className="w-full" type="submit">
+        <Button className="w-full flex gap-1" type="submit">
+          {isLoading === "load" && (
+            <Loader className="w-4 h-4 stroke-1 animate-spin" />
+          )}
+          {isLoading === "success" && <Check className="w-4 h-4 stroke-1" />}
           Sign in
         </Button>
       </form>

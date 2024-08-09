@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign in to Mart • Mart",
+  title: "Sign in to Mart",
   description:
-    "Enhance your business efficiency with Mart. Sign in now to access powerful tools for seamless management of sales, inventory, and customer relationships. Elevate your operations with Mart’s intuitive platform.",
+    "Enhance your business efficiency with Mart. Sign in now to access powerful tools for seamless management of sales, inventory, and customer relationships. Elevate your operations with Mart intuitive platform.",
 };
 
 export default function page({ params }: { params: { lang: string } }) {

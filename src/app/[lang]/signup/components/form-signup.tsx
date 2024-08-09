@@ -20,6 +20,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { formSignUpSchema } from "../schemas";
+import { Check, CircleAlert, Loader, X } from "lucide-react";
+import { toast } from "sonner";
 
 interface InputPassword {
   type: "text" | "password";
@@ -42,6 +44,8 @@ export function FormSignUp() {
   });
   const { replace, push } = useRouter();
   const { lang } = useDict();
+  type isLoad = "load" | "err" | "success" | undefined;
+  const [isLoading, setIsLoading] = useState<isLoad>(undefined);
   const searchParams = useSearchParams();
   const authorize = searchParams.get("authorize");
   const mart_client_id = searchParams.get("mart_client_id");
@@ -49,8 +53,11 @@ export function FormSignUp() {
   const expires = searchParams.get("expires");
 
   async function onSubmit(values: z.infer<typeof formSignUpSchema>) {
+    setIsLoading("load");
     const data = await signUp(values.email, values.password);
+    toast.error(data.message);
     if (data.code === 201) {
+      setIsLoading("success");
       await saveCredentials(values.email, values.password);
       if (authorize === "internal") {
         const encodedAuthorize = encodeURIComponent(authorize);
@@ -64,6 +71,7 @@ export function FormSignUp() {
       }
       replace(`/${lang}/account`);
     }
+    setIsLoading("err");
   }
 
   return (
@@ -132,7 +140,11 @@ export function FormSignUp() {
             )}
           />
         </div>
-        <Button className="w-full" type="submit">
+        <Button className="w-full flex gap-1" type="submit">
+          {isLoading === "load" && (
+            <Loader className="w-4 h-4 stroke-1 animate-spin" />
+          )}
+          {isLoading === "success" && <Check className="w-4 h-4 stroke-1" />}
           Create
         </Button>
       </form>
