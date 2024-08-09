@@ -1,5 +1,4 @@
 import { Button, H3 } from "@/components";
-import { Checkbox } from "@radix-ui/react-checkbox";
 
 export function DataPrivacity() {
   return (
@@ -7,7 +6,6 @@ export function DataPrivacity() {
       <section className="flex flex-col gap-5 w-full">
         <H3 className="w-full border-b">Privacy</H3>
         <div className="items-top flex space-x-2">
-          <Checkbox disabled checked id="inventory" />
           <div className="grid gap-1.5 leading-none">
             <label
               htmlFor="inventory"

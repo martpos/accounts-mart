@@ -4,6 +4,7 @@ import { JwtPayload } from "@/models";
 import { decodeToken } from "@/utils";
 import { deleteCookie, getCookie } from "cookies-next";
 import { usePathname, useRouter } from "next/navigation";
+import { useLocalStorage } from "usehooks-ts";
 import {
   ReactNode,
   createContext,
@@ -38,6 +39,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     }
     getDataToken();
   }, [path]);
+
   function signOff() {
     deleteCookie("_Secure-mart-auth.session.token");
     push(`/${lang}/login`);

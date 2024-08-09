@@ -8,6 +8,7 @@ import {
 } from "@/components";
 import { Metadata } from "next";
 import { VerifyAccount } from "./components";
+import { Auth } from "./components/auth";
 
 export const metadata: Metadata = {
   title: "Mart Authentication & Settings",
@@ -19,7 +20,7 @@ export default function page() {
   return (
     <LayoutNavigation>
       <div className="flex flex-col w-full h-full">
-        <SplitView defaultValue="auth">
+        <SplitView defaultValue="authenticated">
           <SplitViewSideBar>
             <div className="flex flex-col gap-1">
               <header className="w-full py-10 flex justify-between gap-4 max-md:flex-col">
@@ -27,25 +28,27 @@ export default function page() {
                   <H1 className="break-words w-[250px]">Auth & Settings</H1>
                 </div>
               </header>
-              <SplitViewTrigger value="auth">Authenticated</SplitViewTrigger>
-              <SplitViewTrigger value="privacity">
-                Change Password
+              <SplitViewTrigger value="authenticated">
+                Authenticated
               </SplitViewTrigger>
+
               <SplitViewTrigger value="verify-account">
                 Verify Account
               </SplitViewTrigger>
-              <SplitViewTrigger value="privacity">Apacence</SplitViewTrigger>
-              <SplitViewTrigger value="privacity">Language</SplitViewTrigger>
-              <SplitViewTrigger value="privacity">
+              <SplitViewTrigger disabled value="change-password">
+                Change Password
+              </SplitViewTrigger>
+              <SplitViewTrigger disabled value="oauth-connections">
                 OAuth Connections
               </SplitViewTrigger>
-              <SplitViewTrigger value="privacity">
+              <SplitViewTrigger disabled value="manage-accounts">
                 Manage Accounts
               </SplitViewTrigger>
             </div>
           </SplitViewSideBar>
-          <SplitViewContent value="auth">asda</SplitViewContent>
-          <SplitViewContent value="privacity">hola</SplitViewContent>
+          <SplitViewContent value="authenticated">
+            <Auth />
+          </SplitViewContent>
           <SplitViewContent value="verify-account">
             <VerifyAccount />
           </SplitViewContent>

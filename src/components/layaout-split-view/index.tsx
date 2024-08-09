@@ -148,9 +148,11 @@ export function SplitViewSideBar({ children }: { children?: ReactNode }) {
 export function SplitViewTrigger({
   children,
   value,
+  disabled,
 }: {
   children?: string;
   value?: string;
+  disabled?: boolean;
 }) {
   const { currentView, changeView, addTap } = useSplitView();
 
@@ -160,6 +162,7 @@ export function SplitViewTrigger({
 
   return (
     <Button
+      disabled={disabled}
       onClick={() => changeView(value ?? "")}
       className={clsx(
         "mr-1 flex px-[10px] rounded-sm justify-start text-muted-foreground",

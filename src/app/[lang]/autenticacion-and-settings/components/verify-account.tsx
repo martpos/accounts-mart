@@ -1,30 +1,41 @@
 "use client";
 
 import { Button, H2 } from "@/components";
-import { useSession } from "@/contexts";
-import { maskEmail } from "@/utils/mask-email";
 import {
   InputOTP,
   InputOTPGroup,
-  InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { useSession } from "@/contexts";
+import { maskEmail } from "@/utils/mask-email";
 
 export function VerifyAccount() {
   const { session } = useSession();
 
   return (
-    <div className="w-full flex justify-center">
-      <div className="h-[500px] flex-col flex items-start justify-center">
-        <div>
-          <H2>Please Verify Account</H2>
-          <p className="text-sm text-center text-muted-foreground">
-            Please enter the verification code sent to your email{" "}
-            {maskEmail(session?.email ?? "")}.{" "}
-            <span className="text-blue-500 cursor-pointer">Resend code</span>
-          </p>
-        </div>
-        <InputOTPForm />
+    <div className="w-full flex items-center justify-center">
+      <div className="h-[500px] flex-col flex items-center justify-center">
+        {session.status === "pending" && (
+          <div className="flex items-center gap-3 justify-center flex-col">
+            <H2>Please Verify Account</H2>
+            <p className="text-sm text-center text-muted-foreground">
+              Please enter the verification code sent to your email{" "}
+              {maskEmail(session?.email ?? "")}.{" "}
+              <span className="text-blue-500 cursor-pointer">Resend code</span>
+            </p>
+          </div>
+        )}
+        {session?.status === "verified" && (
+          <div className="flex items-center gap-3 justify-center flex-col">
+            <CircleCheck className="w-14 h-14 stroke-1 text-green-500" />
+            <H2>Verified account</H2>
+            <p className="text-sm text-center text-muted-foreground">
+              Your email has already been verified. No further action is
+              required at this time.
+            </p>
+          </div>
+        )}
+        {session.status === "pending" && <InputOTPForm />}
       </div>
     </div>
   );
@@ -37,12 +48,13 @@ import { z } from "zod";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { verifyAccountService } from "@/services";
+import { useState } from "react";
+import { CircleCheck, Loader } from "lucide-react";
 
 const FormSchema = z.object({
   pin: z.string().min(10, {
@@ -51,6 +63,7 @@ const FormSchema = z.object({
 });
 
 function InputOTPForm() {
+  const [isLoading, setIsLoading] = useState(false);
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -58,16 +71,23 @@ function InputOTPForm() {
     },
   });
 
-  function onSubmit(data: z.infer<typeof FormSchema>) {}
+  async function onSubmit(data: z.infer<typeof FormSchema>) {
+    setIsLoading(true);
+    await verifyAccountService(Number(data.pin));
+    setIsLoading(false);
+  }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4 flex flex-col items-center"
+      >
         <FormField
           control={form.control}
           name="pin"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="flex flex-col items-center">
               <FormControl>
                 <InputOTP maxLength={10} {...field}>
                   <InputOTPGroup>
@@ -84,15 +104,15 @@ function InputOTPForm() {
                   </InputOTPGroup>
                 </InputOTP>
               </FormControl>
-              <FormDescription>
-                Enter code of verification account
-              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <Button type="submit">Submit</Button>
+        <Button className="flex gap-1" disabled={isLoading} type="submit">
+          {isLoading && <Loader className="w-4 h-4 animate-spin stroke-1" />}
+          {isLoading ? "Checking" : "Submit"}
+        </Button>
       </form>
     </Form>
   );
