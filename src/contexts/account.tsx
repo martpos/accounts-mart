@@ -5,6 +5,7 @@ import { account, editAccount } from "@/models";
 import {
   editAccountService,
   getAccountService,
+  getCredentials,
   uploadImageAccountService,
 } from "@/services";
 import { usePathname } from "next/navigation";
@@ -83,6 +84,7 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (path !== `/${lang}/login` && path !== `/${lang}/signup`) {
       getAccount();
+      getCredentials();
     }
   }, [path]);
 

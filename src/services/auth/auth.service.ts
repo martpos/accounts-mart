@@ -83,15 +83,30 @@ export const signOff = async () => {
   }
 };
 
-export const verifyAccountService = async (code : number) => {
+export const getCredentials = async () => {
   try {
-    const res = await auth.get(`/verify?code=${code}`);
-    toast.success(res.data.message)
+    const res = await auth.get("/");
+    console.log(res.data);
     return res.data;
   } catch (error) {
     if (error instanceof AxiosError) {
       if (error.response) {
-        toast.error(error.response.data.message)
+        console.log(error.response.data);
+        return error.response.data;
+      }
+    }
+  }
+};
+
+export const verifyAccountService = async (code: number) => {
+  try {
+    const res = await auth.get(`/verify?code=${code}`);
+    toast.success(res.data.message);
+    return res.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      if (error.response) {
+        toast.error(error.response.data.message);
         return error.response.data;
       }
     }
