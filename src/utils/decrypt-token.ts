@@ -1,6 +1,5 @@
 import { JwtPayload } from "@/models/jwt";
 import jwt from "jsonwebtoken";
-import { getCookie } from "cookies-next";
 import { jwtDecode } from "jwt-decode";
 
 export function decryptToken(token: string): JwtPayload | null {
@@ -40,8 +39,6 @@ export interface Session {
 
 export function decodeToken(token: string): JwtPayload | null {
   try {
-    console.log(token);
-
     if (token) {
       const data = jwtDecode<JwtPayload>(token);
       return {
