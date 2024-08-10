@@ -29,7 +29,7 @@ export const logIn = async (email: string, password: string): Promise<any> => {
   } catch (error) {
     if (error instanceof AxiosError) {
       if (error.response) {
-        toast.success(error.response.data.message);
+        toast.error(error.response.data.message);
         return error.response.data;
       }
       return;
