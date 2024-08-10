@@ -1,4 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
+import { decodeToken, decryptToken } from "./utils";
+import { deleteCookie, setCookie } from "cookies-next";
 
 let locales = ["es", "en"];
 export let defaultLocale = "es";
@@ -18,21 +20,22 @@ function intlMiddleware(request: NextRequest) {
   const token = request.cookies.get("_Secure-mart-auth.session.token");
   const locale = getLocale(request);
   const { pathname } = request.nextUrl;
+  const dataToken = decodeToken(token?.value ?? "");
 
   if (request.nextUrl.pathname === `/${locale}`) {
-    return
+    return;
   }
 
   if (
     request.nextUrl.pathname !== `/${locale}/login` &&
     request.nextUrl.pathname !== `/${locale}/signup`
   ) {
-    if (token?.value === undefined) {
+    if (dataToken === null) {
       request.nextUrl.pathname = `/${locale}/login`;
       return NextResponse.redirect(request.nextUrl);
     }
   } else {
-    if (token?.value !== undefined) {
+    if (dataToken !== null) {
       request.nextUrl.pathname = `/${locale}/account`;
       return NextResponse.redirect(request.nextUrl);
     }

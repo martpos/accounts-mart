@@ -32,7 +32,8 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   const { push } = useRouter();
 
   useEffect(() => {
-    const dataToken = decodeToken();
+    const token: any = getCookie("_Secure-mart-auth.session.token");
+    const dataToken = decodeToken(token);
     function getDataToken() {
       setSession(dataToken);
       setIsAuthenticated(Boolean(dataToken));

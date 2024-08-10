@@ -3,15 +3,14 @@ import jwt from "jsonwebtoken";
 import { getCookie } from "cookies-next";
 import { jwtDecode } from "jwt-decode";
 
-export async function decryptToken(): Promise<JwtPayload | null> {
+export function decryptToken(token: string): JwtPayload | null {
   try {
-    const token = getCookie("_Secure-mart-auth.session.token");
-
     if (token) {
       try {
         const data = jwt.verify(token, "secret", {
           algorithms: ["HS256"],
         }) as JwtPayload;
+        console.log({ data });
 
         return {
           id: data.id,
@@ -20,6 +19,7 @@ export async function decryptToken(): Promise<JwtPayload | null> {
           blocked: data.blocked,
         };
       } catch (err) {
+        console.log(err);
         return null;
       }
     }
@@ -38,9 +38,9 @@ export interface Session {
   email: string;
 }
 
-export function decodeToken(): JwtPayload | null {
+export function decodeToken(token: string): JwtPayload | null {
   try {
-    const token = getCookie("_Secure-mart-auth.session.token");
+    console.log(token);
 
     if (token) {
       const data = jwtDecode<JwtPayload>(token);
