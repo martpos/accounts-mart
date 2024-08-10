@@ -13,15 +13,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { useDict } from "@/contexts";
 import { signUp } from "@/services";
-import { saveCredentials } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { setCookie } from "cookies-next";
+import { Check, Loader } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { formSignUpSchema } from "../schemas";
-import { Check, CircleAlert, Loader, X } from "lucide-react";
-import { toast } from "sonner";
 
 interface InputPassword {
   type: "text" | "password";
@@ -33,7 +33,7 @@ export function FormSignUp() {
   const [inputPassword, setInputPassword] = useState<InputPassword>({
     icon: "EyeOff",
     status: true,
-    type: "text",
+    type: "password",
   });
   const form = useForm<z.infer<typeof formSignUpSchema>>({
     resolver: zodResolver(formSignUpSchema),
@@ -56,9 +56,10 @@ export function FormSignUp() {
     setIsLoading("load");
     const data = await signUp(values.email, values.password);
     toast.error(data.message);
+    console.log(data);
     if (data.code === 201) {
+      setCookie("_Secure-mart-auth.session.token", data.token);
       setIsLoading("success");
-      await saveCredentials(values.email, values.password);
       if (authorize === "internal") {
         const encodedAuthorize = encodeURIComponent(authorize);
         const encodedMartClientId = encodeURIComponent(mart_client_id!);
@@ -87,8 +88,8 @@ export function FormSignUp() {
                 <FormControl>
                   <Input
                     type="email"
-                    autoCapitalize="none"
-                    autoCorrect="off"
+                    required
+                    id="email"
                     autoComplete="email"
                     icon={{ value: "Mail" }}
                     placeholder="example@gmail.com"
@@ -109,6 +110,8 @@ export function FormSignUp() {
                 <FormControl>
                   <Input
                     type={inputPassword.type}
+                    id="password"
+                    required
                     icon={{
                       value: inputPassword.icon,
                       className: "cursor-pointer",
@@ -117,7 +120,7 @@ export function FormSignUp() {
                           setInputPassword({
                             icon: "Eye",
                             status: false,
-                            type: "password",
+                            type: "text",
                           });
                         }
 
@@ -125,11 +128,12 @@ export function FormSignUp() {
                           setInputPassword({
                             icon: "EyeOff",
                             status: true,
-                            type: "text",
+                            type: "password",
                           });
                         }
                       },
                     }}
+                    autoComplete="password"
                     placeholder="Minimum 8 characters"
                     {...field}
                   />

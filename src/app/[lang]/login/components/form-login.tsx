@@ -69,18 +69,6 @@ export function FormLogin() {
       }
       push(`/${lang}/account`);
     }
-    setIsLoading(undefined);
-    if (authorize === "internal") {
-      const encodedAuthorize = encodeURIComponent(authorize);
-      const encodedMartClientId = encodeURIComponent(mart_client_id!);
-      const encodedState = encodeURIComponent(state!);
-      const encodedExpires = encodeURIComponent(expires!);
-      push(
-        `/${lang}/auth/internal-authorize?authorize=${encodedAuthorize}&mart_client_id=${encodedMartClientId}&state=${encodedState}&expires=${encodedExpires}`
-      );
-      return;
-    }
-    push(`/${lang}/account`);
   }
 
   return (
@@ -127,7 +115,7 @@ export function FormLogin() {
                           setInputPassword({
                             icon: "Eye",
                             status: false,
-                            type: "password",
+                            type: "text",
                           });
                         }
 
@@ -135,7 +123,7 @@ export function FormLogin() {
                           setInputPassword({
                             icon: "EyeOff",
                             status: true,
-                            type: "text",
+                            type: "password",
                           });
                         }
                       },
