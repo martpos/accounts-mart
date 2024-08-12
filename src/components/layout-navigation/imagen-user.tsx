@@ -14,18 +14,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAccount, useSession } from "@/contexts";
-import {
-  Check,
-  Info,
-  Languages,
-  LogOut,
-  Moon,
-  Sun,
-  SunMoon,
-} from "lucide-react";
+import { Check, Languages, LogOut, Moon, Sun, SunMoon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Avatar, AvatarImage } from "../ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 export const not_picture_url =
   "https://res.cloudinary.com/jeffersoncloud/image/upload/v1709414821/avatars-mart/bbnqrcaithflzingndk8.svg";
@@ -36,7 +28,7 @@ export function ImagenUser() {
   const { replace } = useRouter();
   const { setTheme } = useTheme();
   const { account } = useAccount();
-  const { session, isAuthenticated, signOff } = useSession();
+  const { session, signOff } = useSession();
 
   function setLang(lang: "en" | "es") {
     return path.substring(0, 1) + lang + path.substring(3);
@@ -46,10 +38,8 @@ export function ImagenUser() {
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none" asChild>
         <Avatar className="h-9 cursor-pointer w-9 drop-shadow-2xl outline-neutral-500">
-          <AvatarImage
-            src={account?.image?.url ?? not_picture_url}
-            alt="@martpos"
-          />
+          <AvatarImage src={account?.image?.url ?? ""} alt="@martpos" />
+          <AvatarFallback className="rounded-lg" />
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[200px]" align="end">

@@ -4,9 +4,11 @@ import { setTokenInterceptor } from "@/interceptors";
 
 account.interceptors.request.use(setTokenInterceptor);
 
-export const getAccountService = async (): Promise<ReturnAccount | null> => {
+export const getAccountService = async (
+  name: string
+): Promise<ReturnAccount | null> => {
   try {
-    const res = await account.post("/getAccount");
+    const res = await account.post(`/getAccount?name=${name}`);
     return res.data.account;
   } catch (error) {
     return null;

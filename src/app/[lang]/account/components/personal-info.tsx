@@ -111,9 +111,9 @@ export function PersonalInfo() {
           </Label>
           <Dialog>
             <DialogTrigger>
-              <Avatar className={`h-48 w-48 rounded-lg`}>
+              <Avatar className="h-48 drop-shadow-2xl w-48 rounded-lg">
                 <AvatarImage src={account?.image?.url ?? ""} alt="@martpos" />
-                <AvatarFallback className="rounded-lg"></AvatarFallback>
+                <AvatarFallback className="rounded-lg" />
               </Avatar>
             </DialogTrigger>
             <DialogContent className="rounded-lg w-11/12">

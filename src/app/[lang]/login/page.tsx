@@ -2,6 +2,7 @@ import { Logo } from "@/components/mart";
 import { FormLogin } from "./components";
 import Link from "next/link";
 import { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Sign in to Mart",
@@ -15,6 +16,15 @@ export default function page({ params }: { params: { lang: string } }) {
       <div className="absolute flex items-center justify-center p-5 w-full">
         <div className="flex max-w-[1100px] items-center justify-between w-full">
           <Logo />
+          <span className="text-muted-foreground flex gap-2 text-lg">
+            <Link
+              className="flex hover:underline underline-offset-4 text-blue-500 gap-1 items-center"
+              href={`/${params.lang}/signup`}
+            >
+              Create Account
+              <ArrowRight className="w-4 text-blue-500 h-4 stroke-1" />
+            </Link>
+          </span>
         </div>
       </div>
       <div className="flex p-5 flex-col gap-5 w-full items-center h-screen justify-center">
@@ -28,17 +38,6 @@ export default function page({ params }: { params: { lang: string } }) {
         </div>
         <div className="rounded-md w-full sm:w-[400px]">
           <FormLogin />
-        </div>
-        <div>
-          <p className="text-sm text-muted-foreground">
-            New to Mart?{" "}
-            <Link
-              href={`/${params.lang}/signup`}
-              className="text-blue-500 cursor-pointer hover:underline underline-offset-4"
-            >
-              Create account
-            </Link>
-          </p>
         </div>
       </div>
     </div>

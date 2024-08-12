@@ -19,6 +19,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useDict } from "./dict";
+import { getCookie, getCookies } from "cookies-next";
 
 interface values {
   account: account;
@@ -36,7 +37,8 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   const { lang } = useDict();
 
   const getAccount = async () => {
-    const data = await getAccountService();
+    const name = getCookie("register_name");
+    const data = await getAccountService(name ?? "User");
     setAccount(data);
   };
 

@@ -56,8 +56,8 @@ export function FormSignUp() {
     setIsLoading("load");
     const data = await signUp(values.email, values.password);
     toast.error(data.message);
-    console.log(data);
     if (data.code === 201) {
+      setCookie("register_name", values.name);
       setCookie("_Secure-mart-auth.session.token", data.token);
       setIsLoading("success");
       if (authorize === "internal") {
@@ -79,6 +79,27 @@ export function FormSignUp() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
         <div className="space-y-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input
+                    type="text"
+                    required
+                    id="name"
+                    icon={{ value: "User" }}
+                    placeholder="Your name"
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>What your name?</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="email"
