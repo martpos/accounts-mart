@@ -42,8 +42,16 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   }, [path]);
 
   function signOff() {
-    deleteCookie("_Secure-mart-auth.session.token");
-    deleteCookie("mart-auth.session-token");
+    deleteCookie("_Secure-mart-auth.session.token", {
+      domain: process.env.COOKIE_DOMAIN ?? ".mart.lat",
+      path: "/",
+      expires: new Date(0),
+    });
+    deleteCookie("mart-auth.session-token", {
+      domain: process.env.COOKIE_DOMAIN ?? ".mart.lat",
+      path: "/",
+      expires: new Date(0),
+    });
     push(`/${lang}/login`);
   }
 
