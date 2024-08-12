@@ -55,11 +55,12 @@ export function FormSignUp() {
   async function onSubmit(values: z.infer<typeof formSignUpSchema>) {
     setIsLoading("load");
     const data = await signUp(values.email, values.password);
+    const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
     toast.error(data.message);
     if (data.code === 201) {
       setCookie("register_name", values.name);
       setCookie("_Secure-mart-auth.session.token", data.token, {
-        domain: process.env.COOKIE_DOMAIN ?? "",
+        domain: COOKIE_DOMAIN ?? ".mart.lat",
       });
       setIsLoading("success");
       if (authorize === "internal") {

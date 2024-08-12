@@ -7,6 +7,7 @@ export async function POST() {
   const token = cookies().get("_Secure-mart-auth.session.token");
   const dataToken = decodeToken(token?.value ?? "");
   const account = await getAccountService("User");
+  const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
 
   if (token && account && dataToken && process.env.MART_AUTHORIZATION_TOKEN) {
     const accessToken = await CreateAccessTokenForMapps(
@@ -19,7 +20,7 @@ export async function POST() {
       process.env.MART_AUTHORIZATION_TOKEN
     );
     cookies().set("mart-auth.session-token", accessToken!, {
-      domain: process.env.COOKIE_DOMAIN ?? "",
+      domain: COOKIE_DOMAIN ?? ".mart.lat",
     });
     return NextResponse.json("success");
   }

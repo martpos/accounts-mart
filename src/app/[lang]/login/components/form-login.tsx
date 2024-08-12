@@ -55,9 +55,10 @@ export function FormLogin() {
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     setIsLoading("load");
     const data = await logIn(values.email, values.password);
+    const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
     if (data?.code === 200) {
       setCookie("_Secure-mart-auth.session.token", data.token, {
-        domain: process.env.COOKIE_DOMAIN ?? "",
+        domain: COOKIE_DOMAIN ?? ".mart.lat",
       });
       if (callback) {
         await fetch("/api/generate-token-account", { method: "POST" });
