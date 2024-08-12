@@ -3,6 +3,7 @@ import {
   LayoutNavigation,
   SplitView,
   SplitViewContent,
+  SplitViewSBHeader,
   SplitViewSideBar,
   SplitViewTrigger,
 } from "@/components";
@@ -22,29 +23,22 @@ export default function page() {
       <div className="flex flex-col w-full h-full">
         <SplitView defaultValue="authenticated">
           <SplitViewSideBar>
-            <div className="flex flex-col gap-1">
-              <header className="w-full py-10 flex justify-between gap-4 max-md:flex-col">
-                <div className="flex flex-col justify-start gap-2">
-                  <H1 className="break-words w-[250px]">Auth & Settings</H1>
-                </div>
-              </header>
-              <SplitViewTrigger value="authenticated">
-                Authenticated
-              </SplitViewTrigger>
-
-              <SplitViewTrigger value="verify-account">
-                Verify Account
-              </SplitViewTrigger>
-              <SplitViewTrigger disabled value="change-password">
-                Change Password
-              </SplitViewTrigger>
-              <SplitViewTrigger disabled value="oauth-connections">
-                OAuth Connections
-              </SplitViewTrigger>
-              <SplitViewTrigger disabled value="manage-accounts">
-                Manage Accounts
-              </SplitViewTrigger>
-            </div>
+            <SplitViewSBHeader>Auth & Settings</SplitViewSBHeader>
+            <SplitViewTrigger value="authenticated">
+              Authenticated
+            </SplitViewTrigger>
+            <SplitViewTrigger value="verify-account">
+              Verify Account
+            </SplitViewTrigger>
+            <SplitViewTrigger disabled value="change-password">
+              Change Password
+            </SplitViewTrigger>
+            <SplitViewTrigger disabled value="oauth-connections">
+              OAuth Connections
+            </SplitViewTrigger>
+            <SplitViewTrigger disabled value="manage-accounts">
+              Manage Accounts
+            </SplitViewTrigger>
           </SplitViewSideBar>
           <SplitViewContent value="authenticated">
             <Auth />

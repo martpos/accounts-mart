@@ -3,6 +3,7 @@ import {
   LayoutNavigation,
   SplitView,
   SplitViewContent,
+  SplitViewSBHeader,
   SplitViewSideBar,
   SplitViewTrigger,
 } from "@/components";
@@ -20,19 +21,13 @@ export default function PageAccount() {
       <div className="flex flex-col w-full h-full">
         <SplitView defaultValue="personal-info">
           <SplitViewSideBar>
-            <div className="flex flex-col gap-1">
-              <header className="w-full py-10 flex justify-between gap-4 max-md:flex-col">
-                <div className="flex flex-col justify-start gap-2">
-                  <H1>Account</H1>
-                </div>
-              </header>
-              <SplitViewTrigger value="personal-info">
-                Personal Info
-              </SplitViewTrigger>
-              <SplitViewTrigger value="data-&-privacity">
-                Data & Privacity
-              </SplitViewTrigger>
-            </div>
+            <SplitViewSBHeader>Account</SplitViewSBHeader>
+            <SplitViewTrigger value="personal-info">
+              Personal Info
+            </SplitViewTrigger>
+            <SplitViewTrigger value="data-&-privacity">
+              Data & Privacity
+            </SplitViewTrigger>
           </SplitViewSideBar>
           <SplitViewContent value="personal-info">
             <PersonalInfo />

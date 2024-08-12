@@ -92,6 +92,7 @@ export function Form({
           variant={button_submit.variant}
           className={clsx("flex items-center gap-1", button_submit.cn)}
           type="submit"
+          size="sm"
         >
           <Render condition={isSubmit}>
             <Loader2 className="icon animate-spin" />

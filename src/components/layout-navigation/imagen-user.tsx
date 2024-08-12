@@ -57,10 +57,6 @@ export function ImagenUser() {
           {session?.email ?? "Account"}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <Info strokeWidth={1.5} className="mr-2 h-4 w-4" />
-          <span>Verify Account</span>
-        </DropdownMenuItem>
         <DropdownMenuGroup>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>

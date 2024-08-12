@@ -7,6 +7,7 @@ import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 import { ArrowLeft } from "lucide-react";
 import { createContext, useContext } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { H1 } from "../text";
 
 interface Values {
   currentView: string | undefined;
@@ -134,14 +135,24 @@ export function SplitViewSideBar({ children }: { children?: ReactNode }) {
   return (
     <ScrollArea
       className={clsx("py-3 h-full", {
-        "max-lg:hidden min-w-[250px] text-wrap break-words max-w-[250px] w-[250px]":
+        "max-lg:hidden min-w-[270px] text-wrap whitespace-pre-wrap break-words max-w-[270px] w-[270px]":
           currentView,
-        "w-full lg:min-w-[250px] lg:w-[250px]": !currentView,
+        "w-full lg:min-w-[270px] lg:w-[270px]": !currentView,
       })}
     >
-      <div className="p-1 w-full h-full">{children}</div>
+      <div className="p-1 w-full space-y-1 h-full">{children}</div>
       <ScrollBar className="opacity-0 hover:opacity-0"></ScrollBar>
     </ScrollArea>
+  );
+}
+
+export function SplitViewSBHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className="w-full pb-5 flex justify-between gap-4 max-md:flex-col">
+      <div className="flex w-[270px] break-words text-wrap whitespace-pre-wrap flex-col justify-start gap-2">
+        <H1>{children}</H1>
+      </div>
+    </header>
   );
 }
 
@@ -165,7 +176,7 @@ export function SplitViewTrigger({
       disabled={disabled}
       onClick={() => changeView(value ?? "")}
       className={clsx(
-        "mr-1 flex px-[10px] rounded-sm justify-start text-muted-foreground",
+        "mr-1 flex w-[265px] px-[10px] rounded-sm justify-start text-muted-foreground",
         {
           "text-current": value === currentView,
         }
