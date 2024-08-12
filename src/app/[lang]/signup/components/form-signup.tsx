@@ -59,7 +59,7 @@ export function FormSignUp() {
     if (data.code === 201) {
       setCookie("register_name", values.name);
       setCookie("_Secure-mart-auth.session.token", data.token, {
-        domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
+        domain: process.env.COOKIE_DOMAIN ?? "",
       });
       setIsLoading("success");
       if (authorize === "internal") {

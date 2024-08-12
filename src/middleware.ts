@@ -1,6 +1,5 @@
-import { NextResponse, NextRequest } from "next/server";
-import { decodeToken, decryptToken } from "./utils";
-import { deleteCookie, setCookie } from "cookies-next";
+import { NextRequest, NextResponse } from "next/server";
+import { decodeToken } from "./utils";
 
 let locales = ["es", "en"];
 export let defaultLocale = "es";

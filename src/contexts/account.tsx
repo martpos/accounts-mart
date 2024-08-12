@@ -8,7 +8,7 @@ import {
   getCredentials,
   uploadImageAccountService,
 } from "@/services";
-import { getCookie, setCookie } from "cookies-next";
+import { getCookie } from "cookies-next";
 import { usePathname } from "next/navigation";
 import {
   ReactNode,

@@ -19,7 +19,7 @@ export async function POST() {
       process.env.MART_AUTHORIZATION_TOKEN
     );
     cookies().set("mart-auth.session-token", accessToken!, {
-      domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
+      domain: process.env.COOKIE_DOMAIN ?? "",
     });
     return NextResponse.json("success");
   }
