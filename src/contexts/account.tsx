@@ -8,6 +8,7 @@ import {
   getCredentials,
   uploadImageAccountService,
 } from "@/services";
+import { getCookie, setCookie } from "cookies-next";
 import { usePathname } from "next/navigation";
 import {
   ReactNode,
@@ -19,7 +20,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useDict } from "./dict";
-import { getCookie, getCookies, setCookie } from "cookies-next";
+import axios from "axios";
 
 interface values {
   account: account;
@@ -39,9 +40,7 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   const getAccount = async () => {
     const name = getCookie("register_name");
     const data = await getAccountService(name ?? "User");
-    setCookie("hola", "register_name", {
-      domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
-    });
+    await fetch("/api/generate-token-account", { method: "POST" });
     setAccount(data);
   };
 

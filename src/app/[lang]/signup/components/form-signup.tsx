@@ -58,7 +58,9 @@ export function FormSignUp() {
     toast.error(data.message);
     if (data.code === 201) {
       setCookie("register_name", values.name);
-      setCookie("_Secure-mart-auth.session.token", data.token);
+      setCookie("_Secure-mart-auth.session.token", data.token, {
+        domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
+      });
       setIsLoading("success");
       if (authorize === "internal") {
         const encodedAuthorize = encodeURIComponent(authorize);

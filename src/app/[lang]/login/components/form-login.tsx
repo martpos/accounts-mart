@@ -50,12 +50,21 @@ export function FormLogin() {
   const mart_client_id = searchParams.get("mart_client_id");
   const state = searchParams.get("state");
   const expires = searchParams.get("expires");
+  const callback = searchParams.get("callback");
 
   async function onSubmit(values: z.infer<typeof formLoginSchema>) {
     setIsLoading("load");
     const data = await logIn(values.email, values.password);
-    if (data.code === 200) {
-      setCookie("_Secure-mart-auth.session.token", data.token);
+    if (data?.code === 200) {
+      setCookie("_Secure-mart-auth.session.token", data.token, {
+        domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
+      });
+      if (callback) {
+        await fetch("/api/generate-token-account", { method: "POST" });
+        setIsLoading("success");
+        window.location.href = decodeURIComponent(callback);
+        return;
+      }
       setIsLoading("success");
       if (authorize === "internal") {
         const encodedAuthorize = encodeURIComponent(authorize);

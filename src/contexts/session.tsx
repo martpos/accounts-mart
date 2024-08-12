@@ -43,6 +43,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 
   function signOff() {
     deleteCookie("_Secure-mart-auth.session.token");
+    deleteCookie("mart-auth.session-token");
     push(`/${lang}/login`);
   }
 
