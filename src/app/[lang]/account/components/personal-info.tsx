@@ -111,15 +111,15 @@ export function PersonalInfo() {
           </Label>
           <Dialog>
             <DialogTrigger>
-              <Avatar className="h-48 drop-shadow-2xl w-48 rounded-lg">
+              <Avatar className="h-48 w-48 rounded-full">
                 <AvatarImage src={account?.image?.url ?? ""} alt="@martpos" />
-                <AvatarFallback className="rounded-lg" />
+                <AvatarFallback className="rounded-full" />
               </Avatar>
             </DialogTrigger>
             <DialogContent className="rounded-lg w-11/12">
               <DialogHeader>
                 <DialogTitle className="text-center">
-                  {account?.name + " " + account?.last_name}
+                  Profile picture
                 </DialogTitle>
               </DialogHeader>
               <Avatar className={`h-full w-full rounded-lg`}>
@@ -134,10 +134,9 @@ export function PersonalInfo() {
           </Dialog>
           <Button
             onClick={uploadImageAccount}
-            size="sm"
-            className="fle w-48 gap-1 items-center"
+            className="flex w-48 gap-1 items-center"
           >
-            <Upload className="w-4 h-4 stroke-[1.5px]" />
+            <Upload className="w-4 h-4" />
             {image.upload_photo}
           </Button>
         </div>

@@ -19,7 +19,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useDict } from "./dict";
-import { getCookie, getCookies } from "cookies-next";
+import { getCookie, getCookies, setCookie } from "cookies-next";
 
 interface values {
   account: account;
@@ -39,6 +39,9 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   const getAccount = async () => {
     const name = getCookie("register_name");
     const data = await getAccountService(name ?? "User");
+    setCookie("hola", "register_name", {
+      domain: process.env.DEVELOMENT === "true" ? "localhost" : ".mart.lat",
+    });
     setAccount(data);
   };
 
