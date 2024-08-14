@@ -5,7 +5,6 @@ import { account, editAccount } from "@/models";
 import {
   editAccountService,
   getAccountService,
-  getCredentials,
   uploadImageAccountService,
 } from "@/services";
 import { getCookie } from "cookies-next";
@@ -20,7 +19,6 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useDict } from "./dict";
-import axios from "axios";
 
 interface values {
   account: account;
@@ -88,7 +86,6 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (path !== `/${lang}/login` && path !== `/${lang}/signup`) {
       getAccount();
-      getCredentials();
     }
   }, [path]);
 

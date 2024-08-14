@@ -52,9 +52,10 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { verifyAccountService } from "@/services";
+import { getCredentials, verifyAccountService } from "@/services";
 import { useState } from "react";
 import { CircleCheck, Loader } from "lucide-react";
+import { setCookie } from "cookies-next";
 
 const FormSchema = z.object({
   pin: z.string().min(10, {
@@ -64,6 +65,7 @@ const FormSchema = z.object({
 
 function InputOTPForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const { refreshSession } = useSession();
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -74,6 +76,14 @@ function InputOTPForm() {
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
     await verifyAccountService(Number(data.pin));
+    const updated_creds = await getCredentials();
+    const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
+    if (updated_creds?.code === 200) {
+      setCookie("_Secure-mart-auth.session.token", updated_creds?.data?.token, {
+        domain: COOKIE_DOMAIN ?? ".mart.lat",
+      });
+      refreshSession();
+    }
     setIsLoading(false);
   }
 

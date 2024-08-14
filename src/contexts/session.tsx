@@ -18,6 +18,7 @@ interface Values {
   session: JwtPayload;
   isAuthenticated: boolean | undefined;
   signOff(): void;
+  refreshSession(): void;
 }
 
 export const SessionContext = createContext<Values | null>(null);
@@ -30,16 +31,8 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   const path = usePathname();
   const { lang } = useDict();
   const { push } = useRouter();
-
-  useEffect(() => {
-    const token: any = getCookie("_Secure-mart-auth.session.token");
-    const dataToken = decodeToken(token);
-    function getDataToken() {
-      setSession(dataToken);
-      setIsAuthenticated(Boolean(dataToken));
-    }
-    getDataToken();
-  }, [path]);
+  const token: any = getCookie("_Secure-mart-auth.session.token");
+  const [refresh, setRefresh] = useState(false);
 
   function signOff() {
     deleteCookie("_Secure-mart-auth.session.token", {
@@ -55,9 +48,22 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     push(`/${lang}/login`);
   }
 
+  function refreshSession() {
+    setRefresh(!refresh);
+  }
+
+  useEffect(() => {
+    const dataToken = decodeToken(token);
+    function getDataToken() {
+      setSession(dataToken);
+      setIsAuthenticated(Boolean(dataToken));
+    }
+    getDataToken();
+  }, [path, token, refresh]);
+
   return (
     <SessionContext.Provider
-      value={{ session: session!, isAuthenticated, signOff }}
+      value={{ session: session!, isAuthenticated, signOff, refreshSession }}
     >
       {children}
     </SessionContext.Provider>
