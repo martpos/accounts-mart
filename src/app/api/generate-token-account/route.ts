@@ -8,6 +8,8 @@ export async function POST() {
   const dataToken = decodeToken(token?.value ?? "");
   const account = await getAccountService("User");
   const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
+  const expirationDate = new Date();
+  expirationDate.setDate(expirationDate.getDate() + 15);
 
   if (token && account && dataToken && process.env.MART_AUTHORIZATION_TOKEN) {
     const accessToken = await CreateAccessTokenForMapps(
