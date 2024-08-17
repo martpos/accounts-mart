@@ -21,6 +21,7 @@ export async function POST() {
     );
     cookies().set("mart-auth.session-token", accessToken!, {
       domain: COOKIE_DOMAIN ?? ".mart.lat",
+      expires: expirationDate,
     });
     return NextResponse.json("success");
   }

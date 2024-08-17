@@ -56,9 +56,13 @@ export function FormLogin() {
     setIsLoading("load");
     const data = await logIn(values.email, values.password);
     const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
+    const expirationDate = new Date();
+    expirationDate.setDate(expirationDate.getDate() + 15);
+
     if (data?.code === 200) {
       setCookie("_Secure-mart-auth.session.token", data.token, {
         domain: COOKIE_DOMAIN ?? ".mart.lat",
+        expires: expirationDate,
       });
       if (callback) {
         await fetch("/api/generate-token-account", { method: "POST" });

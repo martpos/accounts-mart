@@ -56,11 +56,16 @@ export function FormSignUp() {
     setIsLoading("load");
     const data = await signUp(values.email, values.password);
     const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
+    const expirationDate = new Date();
+    expirationDate.setDate(expirationDate.getDate() + 15);
+
     toast.error(data.message);
+
     if (data.code === 201) {
       setCookie("register_name", values.name);
       setCookie("_Secure-mart-auth.session.token", data.token, {
         domain: COOKIE_DOMAIN ?? ".mart.lat",
+        expires: expirationDate,
       });
       setIsLoading("success");
       if (authorize === "internal") {
