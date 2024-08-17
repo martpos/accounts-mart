@@ -1,45 +1,53 @@
 "use client";
 
 import clsx from "clsx";
-import { ReactNode, useEffect, useState } from "react";
-import { Button } from "../ui";
-import { ScrollArea, ScrollBar } from "../ui/scroll-area";
-import { ArrowLeft } from "lucide-react";
-import { createContext, useContext } from "react";
+import { ChevronLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { H1 } from "../text";
+import { Button, Skeleton } from "../ui";
+import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 
 interface Values {
   currentView: string | undefined;
-  taps: string[];
+  taps: Taps[];
   changeView(value: string | undefined): void;
-  addTap(value: string | undefined): void;
+  addTap: (value: string | undefined, label: string | undefined) => void;
   addContent(value: string | undefined): void;
   contents: string[];
   selectTap(): void;
-  isSelectTap: boolean;
+  isInitialized: boolean;
+}
+
+interface SplitViewProps {
+  children: ReactNode;
+  defaultValue?: string | undefined;
+}
+
+interface Taps {
+  value: string;
+  label: string;
 }
 
 export const SplitViewContext = createContext<Values | null>(null);
 
-export const SplitView = ({
-  children,
-  defaultValue,
-}: {
-  children: ReactNode;
-  defaultValue?: string | undefined;
-}) => {
+export const SplitView = ({ children, defaultValue }: SplitViewProps) => {
   const sp = useSearchParams();
   const paramTap = sp.get("tap");
   const paramSelect = sp.get("s");
   const [currentView, setCurrentView] = useState<string | undefined>(
     paramTap ?? (paramSelect === "true" ? undefined : defaultValue)
   );
-  const [taps, setTaps] = useState<string[]>([]);
+  const [taps, setTaps] = useState<Taps[]>([]);
   const [contents, setContents] = useState<string[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
   const { push } = useRouter();
-  const [isSelectTap, setIsSelectTap] = useState(paramSelect === "true");
 
   useEffect(() => {
     if (defaultValue !== undefined) {
@@ -48,29 +56,24 @@ export const SplitView = ({
   }, [defaultValue]);
 
   useEffect(() => {
-    if (!isSelectTap) {
-      push(`?s=false&tap=${encodeURIComponent(currentView ?? "")}`);
-    }
+    push(`?tap=${encodeURIComponent(currentView ?? "")}`);
     if (paramSelect === "true") {
       setCurrentView(undefined);
     }
-    setIsSelectTap(paramSelect === "true");
-  }, [currentView, push, isSelectTap, paramSelect]);
+  }, [currentView, push, paramSelect]);
 
   const selectTap = () => {
-    setIsSelectTap(true);
-    push(`?s=true`);
     setCurrentView(undefined);
   };
 
   const changeView = (value: string | undefined) => {
-    push(`?s=false&tap=${encodeURIComponent(value ?? "")}`);
+    push(`?tap=${encodeURIComponent(value ?? "")}`);
     setCurrentView(value);
   };
 
-  const addTap = (value: string | undefined) => {
-    if (value && !taps.includes(value)) {
-      setTaps([...taps, value]);
+  const addTap = (value: string | undefined, label: string | undefined) => {
+    if (value && !taps.some((tap) => tap.value === value)) {
+      setTaps([...taps, { value, label: label ?? "" }]);
     }
   };
 
@@ -84,41 +87,28 @@ export const SplitView = ({
     <SplitViewContext.Provider
       value={{
         currentView,
+        isInitialized,
         changeView,
         addTap,
         taps,
         addContent,
         contents,
-        isSelectTap,
         selectTap,
       }}
     >
       <div className="flex justify-between gap-5 h-full w-full">
         {children}
-        {isSelectTap &&
-          isInitialized &&
-          !contents.includes(currentView ?? "") && (
-            <ScrollArea
-              className={clsx("w-full py-3 h-full", {
-                "max-lg:hidden": isSelectTap,
-              })}
-            >
-              <div className="p-1 w-full h-full">
-                <div className="block lg:hidden pb-5">
-                  <button
-                    onClick={() => {
-                      selectTap();
-                    }}
-                    className="flex gap-1 text-sm items-center justify-start"
-                  >
-                    <ArrowLeft className="w-4 h-4 text-current" />
-                    Back
-                  </button>
-                </div>
-                Please select one of the views
-              </div>
-            </ScrollArea>
-          )}
+        {isInitialized && !contents.includes(currentView ?? "") && (
+          <ScrollArea
+            className={clsx("w-full max-lg:hidden py-3 h-full", {
+              "max-lg:hidden": currentView,
+            })}
+          >
+            <div className="w-full text-muted-foreground text-sm h-[400px] flex-col gap-1 flex items-center justify-center">
+              Please select one of the views
+            </div>
+          </ScrollArea>
+        )}
       </div>
     </SplitViewContext.Provider>
   );
@@ -149,7 +139,7 @@ export function SplitViewSideBar({ children }: { children?: ReactNode }) {
 export function SplitViewSBHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="w-full pb-5 flex justify-between gap-4 max-md:flex-col">
-      <div className="flex w-[270px] break-words text-wrap whitespace-pre-wrap flex-col justify-start gap-2">
+      <div className="flex min-w-[270px] break-words text-wrap whitespace-pre-wrap flex-col justify-start gap-2">
         <H1>{children}</H1>
       </div>
     </header>
@@ -158,7 +148,7 @@ export function SplitViewSBHeader({ children }: { children?: ReactNode }) {
 
 export function SplitViewTrigger({
   children,
-  value,
+  value = "tap",
   disabled,
 }: {
   children?: string;
@@ -168,15 +158,17 @@ export function SplitViewTrigger({
   const { currentView, changeView, addTap } = useSplitView();
 
   useEffect(() => {
-    addTap(value);
-  }, [addTap, value]);
+    if (value) {
+      addTap(value, children);
+    }
+  }, [addTap, value, children]);
 
   return (
     <Button
       disabled={disabled}
       onClick={() => changeView(value ?? "")}
       className={clsx(
-        "mr-1 flex w-[265px] px-[10px] rounded-sm justify-start text-muted-foreground",
+        "mr-1 flex w-full lg:w-[265px] px-[10px] rounded-sm justify-start text-muted-foreground",
         {
           "text-current": value === currentView,
         }
@@ -195,7 +187,9 @@ export function SplitViewContent({
   children?: ReactNode;
   value?: string;
 }) {
-  const { currentView, addContent, selectTap } = useSplitView();
+  const { currentView, addContent, selectTap, taps } = useSplitView();
+
+  const tap = taps.find((t) => t.value === currentView)?.label;
 
   useEffect(() => {
     addContent(value);
@@ -210,34 +204,21 @@ export function SplitViewContent({
               onClick={() => {
                 selectTap();
               }}
-              className="flex gap-1 text-sm items-center justify-start"
+              className="flex cursor-pointer text-muted-foreground hover:text-current active:text-current text-sm items-center justify-start"
             >
-              <ArrowLeft className="w-4 h-4 text-current" />
+              <ChevronLeft className="w-4 h-4 text-current" />
               Back
             </button>
+            {tap && <H1>{tap}</H1>}
+            {!tap && (
+              <Skeleton className="w-fit text-4xl font-extrabold tracking-tight md:text-5xl h-fit">
+                {currentView}
+              </Skeleton>
+            )}
           </div>
           {children}
         </div>
       </ScrollArea>
     )
-  );
-}
-
-export function Example() {
-  return (
-    <SplitView defaultValue={undefined}>
-      <SplitViewSideBar>
-        <div className="flex flex-col gap-1">
-          <SplitViewTrigger value="button">Button</SplitViewTrigger>
-          <SplitViewTrigger value="hola">hola</SplitViewTrigger>
-          <SplitViewTrigger value="node">node</SplitViewTrigger>
-          <SplitViewTrigger value="jsj">js</SplitViewTrigger>
-        </div>
-      </SplitViewSideBar>
-      <SplitViewContent value="button">button</SplitViewContent>
-      <SplitViewContent value="hola">hola</SplitViewContent>
-      <SplitViewContent value="node">node</SplitViewContent>
-      <SplitViewContent value="js">js</SplitViewContent>
-    </SplitView>
   );
 }

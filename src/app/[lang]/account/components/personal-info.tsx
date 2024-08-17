@@ -106,9 +106,6 @@ export function PersonalInfo() {
     >
       <div className="flex gap-10 max-md:flex-col-reverse">
         <div className="flex order-2 flex-col max-md:items-center gap-4 max-md:w-full md:max-w-48 md:min-w-48">
-          <Label className="max-md:w-full max-md:text-center">
-            Profile picture
-          </Label>
           <Dialog>
             <DialogTrigger>
               <Avatar className="h-48 w-48 rounded-full">

@@ -9,7 +9,7 @@ export function Auth() {
 
   return (
     <section className="flex flex-col gap-5 w-full">
-      <H3 className="w-full border-b">Authenticated</H3>
+      <H3 className="w-full border-b">Info</H3>
       <div className="items-top flex flex-col gap-4">
         <div className="grid gap-1.5 leading-none">
           <label
